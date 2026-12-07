@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install
+        run: pip install -r requirements-dev.txt
+      - name: Lint (ruff)
+        run: |
+          ruff check .
+          ruff format --check .
+      - name: Type check (mypy)
+        run: mypy ai_archive
+      - name: Tests (unit + integration, offline)
+        run: pytest --cov=ai_archive --cov-report=term-missing
+      - name: Catalog docs are up to date
+        run: |
+          python scripts/render_catalog_md.py
+          python scripts/build_notebook.py
+          git diff --exit-code docs/MODEL_CATALOG.md notebooks/
+
+  secrets-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  no-model-weights:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Refuse model weights / large files in git
+        run: |
+          bad=$(git ls-files | grep -Ei '\.(gguf|safetensors|bin|pt|pth|ckpt|onnx|tar)$' || true)
+          if [ -n "$bad" ]; then echo "Model artifacts must stay in Google Drive:"; echo "$bad"; exit 1; fi
+          big=$(git ls-files -z | xargs -0 du -k | awk '$1 > 5120 {print $2}')
+          if [ -n "$big" ]; then echo "Files over 5 MB:"; echo "$big"; exit 1; fi
