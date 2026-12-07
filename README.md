@@ -2,7 +2,7 @@
 
 **A comprehensive AI model archiving and management platform for discovering, downloading, preserving, verifying, and managing AI models from Hugging Face with Google Drive integration, Docker support, and an interactive dashboard.**
 
-![Python](https://img.shields.io/badge/python-3.11%2B-blue) ![Tests](https://img.shields.io/badge/tests-pytest-green) ![Lint](https://img.shields.io/badge/lint-ruff-black) ![License](https://img.shields.io/badge/license-MIT-lightgrey)
+[![CI](https://github.com/lq-p3/AI-Models-Archive/actions/workflows/ci.yml/badge.svg)](https://github.com/lq-p3/AI-Models-Archive/actions/workflows/ci.yml) ![Python](https://img.shields.io/badge/python-3.11%2B-blue) ![Lint](https://img.shields.io/badge/lint-ruff-black) ![License](https://img.shields.io/badge/license-MIT-lightgrey)
 
 Open-weight models get renamed, gated, re-uploaded or deleted. This project keeps a
 personal, verifiable copy of the ones that matter, pinned to an exact commit, with
