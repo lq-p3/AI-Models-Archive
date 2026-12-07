@@ -1,0 +1,676 @@
+# AI Models Archive — target model catalog
+#
+# Every repo_id below was checked against the official Hugging Face API
+# (https://huggingface.co/api/models/<repo_id>) in December 2026.
+# Figures (downloads, likes, dates, params) are snapshots from that check and
+# will drift; `python -m ai_archive discover --refresh` re-reads them live.
+#
+# priority: Critical | High | Medium | Low — based on technical usefulness and
+# reuse on the target hardware (MacBook Pro M2, 8 GB), not on rarity or value.
+#
+# allow_patterns: the files recommended for the archive (docs/config/tokenizer
+# files are always added automatically). Empty list = whole repository.
+# est_selected_gb: approximate size of the recommended selection. The exact
+# size is computed from live metadata by `plan` before any download.
+
+verified_on: "2026-12-07"
+models:
+  # ------------------------------------------------------------ Already archived
+  - repo_id: Qwen/Qwen2.5-1.5B-Instruct-GGUF
+    developer: Qwen (Alibaba Cloud)
+    family: Qwen
+    category: Original-Models
+    priority: Critical
+    model_type: Instruct LLM (GGUF quantizations)
+    params: "1.5B"
+    license: apache-2.0
+    gated: false
+    revision_checked: 91cad51170dc346986eccefdc2dd33a9da36ead9
+    created: "2024-09-17"
+    last_modified: "2024-09-20"
+    downloads: 781238
+    likes: 210
+    formats: [gguf (fp16, q2_k … q8_0)]
+    allow_patterns: []
+    est_selected_gb: 13.3
+    mac_m2_8gb: "Excellent — every quant fits; q4_k_m/q5_k_m recommended"
+    reason: Already archived in full. Small, fast, multilingual (incl. Arabic) baseline.
+    risks: Small model — limited reasoning; hallucinates on factual questions.
+    status: archived
+
+  # ------------------------------------------------------------- Original LLMs
+  - repo_id: Qwen/Qwen3-4B-GGUF
+    developer: Qwen (Alibaba Cloud)
+    family: Qwen
+    category: Original-Models
+    priority: Critical
+    model_type: Instruct LLM with thinking/non-thinking modes (GGUF)
+    params: "4B"
+    license: apache-2.0
+    gated: false
+    revision_checked: bc640142c66e1fdd12af0bd68f40445458f3869b
+    created: "2025-05-05"
+    last_modified: "2025-05-21"
+    downloads: 751746
+    likes: 229
+    formats: [gguf Q4_K_M, Q5_0, Q5_K_M, Q6_K, Q8_0]
+    allow_patterns: ["*Q4_K_M.gguf", "*Q8_0.gguf"]
+    est_selected_gb: 6.8
+    mac_m2_8gb: "Good — Q4_K_M (~2.5 GB) runs comfortably"
+    reason: Best quality-per-GB general model that fits 8 GB; Apache-2.0.
+    risks: Thinking mode produces long outputs; set context size carefully on 8 GB.
+
+  - repo_id: Qwen/Qwen2.5-7B-Instruct-GGUF
+    developer: Qwen (Alibaba Cloud)
+    family: Qwen
+    category: Original-Models
+    priority: High
+    model_type: Instruct LLM (GGUF, split files)
+    params: "7.6B"
+    license: apache-2.0
+    gated: false
+    revision_checked: bb5d59e06d9551d752d08b292a50eb208b07ab1f
+    created: "2024-09-17"
+    last_modified: "2024-09-20"
+    downloads: 380900
+    likes: 224
+    formats: [gguf fp16 … q2_k, multi-part]
+    allow_patterns: ["*q4_k_m-0000*-of-00002.gguf"]
+    est_selected_gb: 4.7
+    mac_m2_8gb: "Tight — q4_k_m (~4.7 GB) works with short context, close other apps"
+    reason: Strong 7B reference model; widely used base for fine-tunes.
+    risks: Split GGUF (keep all parts together); memory pressure on 8 GB.
+
+  - repo_id: mistralai/Mistral-7B-Instruct-v0.3
+    developer: Mistral AI
+    family: Mistral
+    category: Original-Models
+    priority: Medium
+    model_type: Instruct LLM (safetensors BF16)
+    params: "7.2B"
+    license: apache-2.0
+    gated: false
+    revision_checked: c170c708c41dac9275d15a8fff4eca08d52bab71
+    created: "2024-05-22"
+    last_modified: "2025-12-03"
+    downloads: 2135469
+    likes: 3727
+    formats: [safetensors (sharded + consolidated)]
+    allow_patterns: ["model-*.safetensors", "model.safetensors.index.json"]
+    est_selected_gb: 14.5
+    mac_m2_8gb: "No in BF16 (needs ~15 GB). Convert to GGUF Q4 for the Mac."
+    reason: Original full-precision weights — the source for future quantization/fine-tuning.
+    risks: Repo contains both sharded and consolidated weights (pattern avoids the duplicate).
+
+  - repo_id: meta-llama/Llama-3.2-3B-Instruct
+    developer: Meta
+    family: Llama
+    category: Original-Models
+    priority: High
+    model_type: Instruct LLM (safetensors BF16)
+    params: "3.2B"
+    license: llama3.2
+    gated: manual
+    revision_checked: 0cb88a4f764b7a12671c53f0838cd831a0843b95
+    created: "2024-09-18"
+    last_modified: "2024-10-24"
+    downloads: 795292
+    likes: 3054
+    formats: [safetensors, original/ consolidated .pth]
+    allow_patterns: ["*.safetensors", "*.json"]
+    est_selected_gb: 6.4
+    mac_m2_8gb: "Fits in BF16 (~6.4 GB) only barely; use the GGUF below on the Mac"
+    reason: Official Llama weights.
+    risks: GATED — requires a Hugging Face account, accepting the Llama 3.2 license and a token. Skipped until you have an account.
+
+  - repo_id: bartowski/Llama-3.2-3B-Instruct-GGUF
+    developer: bartowski (community quantization of Meta's model)
+    family: Llama
+    category: Original-Models
+    priority: High
+    model_type: Instruct LLM (GGUF)
+    params: "3.2B"
+    license: llama3.2
+    gated: false
+    revision_checked: 5ab33fa94d1d04e903623ae72c95d1696f09f9e8
+    created: "2024-09-25"
+    last_modified: "2024-10-08"
+    downloads: 190720
+    likes: 257
+    formats: [gguf, 18 quant files]
+    allow_patterns: ["*Q4_K_M.gguf", "*Q8_0.gguf"]
+    est_selected_gb: 5.4
+    mac_m2_8gb: "Good — Q4_K_M ~2 GB"
+    reason: Llama 3.2 usable without a gated account; Llama 3.2 license still applies.
+    risks: Third-party conversion (verify hashes; trust depends on the uploader).
+
+  - repo_id: google/gemma-3-4b-it-qat-q4_0-gguf
+    developer: Google
+    family: Gemma
+    category: Multimodal-Models
+    priority: High
+    model_type: Vision-language instruct (QAT Q4_0 GGUF + mmproj)
+    params: "4B"
+    license: gemma
+    gated: manual
+    revision_checked: 15f73f5eee9c28f53afefef5723e29680c2fc78a
+    created: "2025-03-12"
+    last_modified: "2025-04-11"
+    downloads: 2604
+    likes: 291
+    formats: [gguf q4_0, mmproj f16]
+    allow_patterns: []
+    est_selected_gb: 3.2
+    mac_m2_8gb: "Good — quantization-aware trained Q4 built for small devices"
+    reason: Official Google QAT build; image + text on a laptop.
+    risks: GATED (account + Gemma terms). Gemma Terms of Use restrict some uses.
+
+  - repo_id: microsoft/Phi-4-mini-instruct
+    developer: Microsoft
+    family: Phi
+    category: Original-Models
+    priority: Medium
+    model_type: Instruct LLM (safetensors BF16)
+    params: "3.8B"
+    license: mit
+    gated: false
+    revision_checked: cfbefacb99257ffa30c83adab238a50856ac3083
+    created: "2025-02-19"
+    last_modified: "2025-12-10"
+    downloads: 354727
+    likes: 864
+    formats: [safetensors]
+    allow_patterns: []
+    est_selected_gb: 7.2
+    mac_m2_8gb: "BF16 too tight; quantize to GGUF for the Mac"
+    reason: MIT-licensed, strong at math/reasoning for its size.
+    risks: Ships configuration_phi3.py / modeling_phi3.py (archived, never executed; recent transformers support Phi-3 natively).
+
+  - repo_id: tiiuae/Falcon3-3B-Instruct-GGUF
+    developer: Technology Innovation Institute (UAE)
+    family: Falcon
+    category: Original-Models
+    priority: Low
+    model_type: Instruct LLM (GGUF)
+    params: "3B"
+    license: other (TII Falcon License)
+    gated: false
+    revision_checked: 142f28a7f0ec90e701157ec3c4e9842e9471dfcd
+    created: "2024-12-14"
+    last_modified: "2025-01-14"
+    downloads: 1291
+    likes: 8
+    formats: [gguf f16 … q2_k]
+    allow_patterns: ["*q4_k_m.gguf"]
+    est_selected_gb: 2.0
+    mac_m2_8gb: "Good"
+    reason: Covers the Falcon family at a laptop-friendly size.
+    risks: Custom license — read before reuse; low community adoption.
+
+  - repo_id: HuggingFaceTB/SmolLM3-3B
+    developer: Hugging Face
+    family: SmolLM
+    category: Original-Models
+    priority: High
+    model_type: Instruct LLM with reasoning mode (safetensors)
+    params: "3.1B"
+    license: apache-2.0
+    gated: false
+    revision_checked: a07cc9a04f16550a088caea529712d1d335b0ac1
+    created: "2025-07-08"
+    last_modified: "2025-09-10"
+    downloads: 199580
+    likes: 1083
+    formats: [safetensors]
+    allow_patterns: []
+    est_selected_gb: 6.2
+    mac_m2_8gb: "BF16 tight; fine on Colab, quantize for the Mac"
+    reason: Fully open (data + recipe published) — great for learning how LLMs are built.
+    risks: Smaller multilingual coverage than Qwen.
+
+  - repo_id: HuggingFaceTB/SmolLM2-1.7B-Instruct
+    developer: Hugging Face
+    family: SmolLM
+    category: Original-Models
+    priority: Medium
+    model_type: Instruct LLM (safetensors)
+    params: "1.7B"
+    license: apache-2.0
+    gated: false
+    revision_checked: 31b70e2e869a7173562077fd711b654946d38674
+    created: "2024-10-31"
+    last_modified: "2025-04-21"
+    downloads: 215011
+    likes: 775
+    formats: [safetensors, onnx, gguf variants inside repo]
+    allow_patterns: ["model.safetensors"]
+    est_selected_gb: 3.4
+    mac_m2_8gb: "Good"
+    reason: Tiny, fast, permissive — good for experiments and fine-tuning practice.
+    risks: Repo storage is ~48 GB because of extra formats; always use allow_patterns.
+
+  # ----------------------------------------------------------------- Reasoning
+  - repo_id: deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B
+    developer: DeepSeek
+    family: DeepSeek
+    category: Reasoning-Models
+    priority: Critical
+    model_type: Reasoning LLM distilled from DeepSeek-R1 (safetensors BF16)
+    params: "1.8B"
+    license: mit
+    gated: false
+    revision_checked: ad9f0ae0864d7fbcd1cd905e3c6c5b069cc8b562
+    created: "2025-01-20"
+    last_modified: "2025-02-24"
+    downloads: 1322437
+    likes: 1632
+    formats: [safetensors]
+    allow_patterns: []
+    est_selected_gb: 3.3
+    mac_m2_8gb: "Good"
+    reason: Original MIT weights of the R1 distillation — small chain-of-thought model.
+    risks: Verbose reasoning; weak on knowledge-heavy tasks.
+
+  - repo_id: unsloth/DeepSeek-R1-Distill-Qwen-7B-GGUF
+    developer: Unsloth (quantization of DeepSeek's model)
+    family: DeepSeek
+    category: Reasoning-Models
+    priority: High
+    model_type: Reasoning LLM (GGUF)
+    params: "7.6B"
+    license: apache-2.0 (repo tag) — original weights are MIT
+    gated: false
+    revision_checked: 097680e4eed7a83b3df6b0bb5e5134099cadf1b0
+    created: "2025-01-20"
+    last_modified: "2025-01-25"
+    downloads: 31084
+    likes: 107
+    formats: [gguf F16 … Q2_K]
+    allow_patterns: ["*Q4_K_M.gguf"]
+    est_selected_gb: 4.4
+    mac_m2_8gb: "Tight — Q4_K_M ~4.4 GB"
+    reason: Stronger reasoning than 1.5B while still runnable on the Mac.
+    risks: Third-party conversion; license tag differs from the original (check both).
+
+  - repo_id: deepseek-ai/DeepSeek-R1-Distill-Qwen-7B
+    developer: DeepSeek
+    family: DeepSeek
+    category: Reasoning-Models
+    priority: Medium
+    model_type: Reasoning LLM (safetensors BF16)
+    params: "7.6B"
+    license: mit
+    gated: false
+    revision_checked: 916b56a44061fd5cd7d6a8fb632557ed4f724f60
+    created: "2025-01-20"
+    last_modified: "2025-02-24"
+    downloads: 294027
+    likes: 898
+    formats: [safetensors]
+    allow_patterns: []
+    est_selected_gb: 15.2
+    mac_m2_8gb: "No in BF16"
+    reason: Original full-precision source for the GGUF above.
+    risks: Large; download only if Drive space allows.
+
+  # -------------------------------------------------------------------- Coding
+  - repo_id: Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF
+    developer: Qwen (Alibaba Cloud)
+    family: Qwen
+    category: Coding-Models
+    priority: Critical
+    model_type: Code LLM (GGUF)
+    params: "1.5B"
+    license: apache-2.0
+    gated: false
+    revision_checked: f86cb2c1fa58255f8052cc32aeede1b7482d4361
+    created: "2024-09-18"
+    last_modified: "2024-11-12"
+    downloads: 179659
+    likes: 137
+    formats: [gguf q2_k … q8_0]
+    allow_patterns: ["*q4_k_m.gguf", "*q8_0.gguf"]
+    est_selected_gb: 2.8
+    mac_m2_8gb: "Excellent — also usable for editor autocomplete"
+    reason: Fast local coding assistant on 8 GB.
+    risks: Limited on large multi-file tasks.
+
+  - repo_id: Qwen/Qwen2.5-Coder-7B-Instruct-GGUF
+    developer: Qwen (Alibaba Cloud)
+    family: Qwen
+    category: Coding-Models
+    priority: High
+    model_type: Code LLM (GGUF)
+    params: "7.6B"
+    license: apache-2.0
+    gated: false
+    revision_checked: 13fb94bfda8c8cf22497dc57b78f391a9acb426a
+    created: "2024-09-18"
+    last_modified: "2024-11-12"
+    downloads: 468170
+    likes: 675
+    formats: [gguf, both single-file and split versions]
+    allow_patterns: ["qwen2.5-coder-7b-instruct-q4_k_m.gguf"]
+    est_selected_gb: 4.7
+    mac_m2_8gb: "Tight"
+    reason: Strong open coding model.
+    risks: Repo has each quant twice (single + split, ~100 GB total) — the pattern picks the single file.
+
+  # ---------------------------------------------------------------- Abliterated
+  - repo_id: huihui-ai/Qwen2.5-7B-Instruct-abliterated-v2
+    developer: huihui-ai (community)
+    family: Qwen
+    category: Abliterated-Models
+    priority: Low
+    model_type: Refusal-direction-removed variant of Qwen2.5-7B-Instruct (safetensors)
+    params: "7.6B"
+    license: apache-2.0
+    gated: false
+    revision_checked: 447ff10df7c9b7031f28eec54b9042a362d09696
+    created: "2024-09-22"
+    last_modified: "2025-04-28"
+    downloads: 6012
+    likes: 73
+    formats: [safetensors]
+    allow_patterns: []
+    est_selected_gb: 15.2
+    mac_m2_8gb: "No in BF16"
+    reason: Research/evaluation of safety alignment (comparing refusal behaviour to the original).
+    risks: Safety guardrails removed; may produce harmful content. Keep for evaluation only; responsibility for use is yours.
+
+  - repo_id: mlabonne/gemma-3-4b-it-abliterated
+    developer: mlabonne (community)
+    family: Gemma
+    category: Abliterated-Models
+    priority: Low
+    model_type: Abliterated Gemma 3 4B (vision-language, safetensors)
+    params: "4.3B"
+    license: gemma
+    gated: false
+    revision_checked: 613d59ddcc094417bab5d8c1a4eccf355d4685f8
+    created: "2025-03-16"
+    last_modified: "2025-03-21"
+    downloads: 536
+    likes: 31
+    formats: [safetensors (+ other formats in repo)]
+    allow_patterns: ["*.safetensors", "*.json"]
+    est_selected_gb: 8.6
+    mac_m2_8gb: "No in BF16"
+    reason: Research comparison against google/gemma-3-4b-it.
+    risks: Gemma Terms of Use still apply; guardrails removed.
+
+  # -------------------------------------------------------------------- Arabic
+  - repo_id: humain-ai/ALLaM-7B-Instruct-preview
+    developer: SDAIA / HUMAIN (Saudi Arabia)
+    family: ALLaM
+    category: Arabic-Models
+    priority: Critical
+    model_type: Arabic-English instruct LLM (safetensors)
+    params: "7.0B"
+    license: apache-2.0
+    gated: false
+    revision_checked: a28dd1e67420cde72d3629c8633a974cf7d9c366
+    created: "2025-02-13"
+    last_modified: "2025-07-14"
+    downloads: 94164
+    likes: 206
+    formats: [safetensors]
+    allow_patterns: []
+    est_selected_gb: 14.0
+    mac_m2_8gb: "No in BF16; quantize to GGUF"
+    reason: Saudi-built, Arabic-first model under Apache-2.0. Repo moved from ALLaM-AI/ to humain-ai/ — exactly the kind of change archiving protects against.
+    risks: Preview release; behaviour may change in later versions.
+
+  - repo_id: inception42/jais-family-1p3b-chat
+    developer: Inception (G42)
+    family: Jais
+    category: Arabic-Models
+    priority: Medium
+    model_type: Arabic-English chat LLM (custom architecture)
+    params: "1.3B"
+    license: apache-2.0
+    gated: auto
+    revision_checked: 4b93176e2cb00f369b3bc0a8786e4cf16260c804
+    created: "2024-08-02"
+    last_modified: "2024-09-11"
+    downloads: 1128
+    likes: 6
+    formats: [safetensors/bin + modeling_jais.py]
+    allow_patterns: []
+    est_selected_gb: 5.8
+    mac_m2_8gb: "Size OK, but needs custom code"
+    reason: Arabic-centric family small enough for a laptop.
+    risks: Requires trust_remote_code (modeling_jais.py) — review before loading. Gated (auto-approve) needs an account. Repo moved from inceptionai/ to inception42/.
+
+  # ---------------------------------------------------------- Vision / multimodal
+  - repo_id: Qwen/Qwen2.5-VL-3B-Instruct
+    developer: Qwen (Alibaba Cloud)
+    family: Qwen
+    category: Vision-Models
+    priority: High
+    model_type: Vision-language model (safetensors)
+    params: "3.8B"
+    license: qwen-research
+    gated: false
+    revision_checked: 66285546d2b821cf421d4f5eb2576359d3770cd3
+    created: "2025-01-26"
+    last_modified: "2025-04-06"
+    downloads: 1637945
+    likes: 744
+    formats: [safetensors]
+    allow_patterns: []
+    est_selected_gb: 7.5
+    mac_m2_8gb: "Tight in BF16"
+    reason: Document/OCR/image understanding including Arabic text.
+    risks: Qwen Research License — non-commercial terms; read before any product use.
+
+  - repo_id: HuggingFaceTB/SmolVLM-256M-Instruct
+    developer: Hugging Face
+    family: SmolLM
+    category: Vision-Models
+    priority: Medium
+    model_type: Tiny vision-language model
+    params: "256M"
+    license: apache-2.0
+    gated: false
+    revision_checked: 7e3e67edbbed1bf9888184d9df282b700a323964
+    created: "2025-01-17"
+    last_modified: "2025-04-08"
+    downloads: 308112
+    likes: 421
+    formats: [safetensors, onnx]
+    allow_patterns: ["model.safetensors", "*.json"]
+    est_selected_gb: 0.5
+    mac_m2_8gb: "Excellent"
+    reason: Smallest practical VLM — fast experiments and teaching.
+    risks: Low accuracy on complex images.
+
+  # --------------------------------------------------------------------- Audio
+  - repo_id: openai/whisper-large-v3-turbo
+    developer: OpenAI
+    family: Whisper
+    category: Audio-Models
+    priority: Critical
+    model_type: Speech-to-text (safetensors)
+    params: "809M"
+    license: mit
+    gated: false
+    revision_checked: 41f01f3fe87f28c78e2fbf8b568835947dd65ed9
+    created: "2024-10-01"
+    last_modified: "2024-10-04"
+    downloads: 4448566
+    likes: 3575
+    formats: [safetensors]
+    allow_patterns: ["model.safetensors", "*.json", "*.txt"]
+    est_selected_gb: 1.6
+    mac_m2_8gb: "Good"
+    reason: Best accuracy/speed STT, supports Arabic.
+    risks: Hallucinated text on silence/noise; check timestamps.
+
+  - repo_id: ggerganov/whisper.cpp
+    developer: Georgi Gerganov (ggml conversions of OpenAI Whisper)
+    family: Whisper
+    category: Audio-Models
+    priority: High
+    model_type: Speech-to-text (ggml for whisper.cpp)
+    params: "809M (large-v3-turbo)"
+    license: mit
+    gated: false
+    revision_checked: 5359861c739e955e79d9a303bcbc70fb988958b1
+    created: "2023-03-22"
+    last_modified: "2024-10-29"
+    downloads: 0
+    likes: 1716
+    formats: [ggml .bin, Core ML encoders]
+    allow_patterns: ["ggml-large-v3-turbo-q5_0.bin", "ggml-small.bin"]
+    est_selected_gb: 1.0
+    mac_m2_8gb: "Excellent — Metal/Core ML acceleration"
+    reason: Native, dependency-light STT on Apple Silicon.
+    risks: Repo is ~33 GB; only download selected files.
+
+  - repo_id: hexgrad/Kokoro-82M
+    developer: hexgrad
+    family: Kokoro
+    category: Audio-Models
+    priority: High
+    model_type: Text-to-speech
+    params: "82M"
+    license: apache-2.0
+    gated: false
+    revision_checked: f3ff3571791e39611d31c381e3a41a3af07b4987
+    created: "2024-12-26"
+    last_modified: "2025-04-10"
+    downloads: 13903209
+    likes: 7573
+    formats: [pth weights + voice packs]
+    allow_patterns: []
+    est_selected_gb: 0.4
+    mac_m2_8gb: "Excellent"
+    reason: Tiny, high-quality, permissive TTS.
+    risks: No Arabic voice; weights in .pth (pickle) — load only with weights_only=True.
+
+  # ---------------------------------------------------------------- Embeddings
+  - repo_id: BAAI/bge-m3
+    developer: Beijing Academy of AI
+    family: BGE
+    category: Embedding-Models
+    priority: Critical
+    model_type: Multilingual embeddings (dense + sparse + multi-vector)
+    params: "568M"
+    license: mit
+    gated: false
+    revision_checked: 5617a9f61b028005a4858fdac845db406aefb181
+    created: "2024-01-27"
+    last_modified: "2024-07-03"
+    downloads: 36740169
+    likes: 4048
+    formats: [pytorch_model.bin, onnx]
+    allow_patterns: ["pytorch_model.bin", "*.json", "sentencepiece.bpe.model", "colbert_linear.pt", "sparse_linear.pt"]
+    est_selected_gb: 2.3
+    mac_m2_8gb: "Good"
+    reason: Strong Arabic+English retrieval for RAG.
+    risks: .bin/.pt are pickle formats — never load from untrusted copies.
+
+  - repo_id: Qwen/Qwen3-Embedding-0.6B
+    developer: Qwen (Alibaba Cloud)
+    family: Qwen
+    category: Embedding-Models
+    priority: High
+    model_type: Text embeddings
+    params: "596M"
+    license: apache-2.0
+    gated: false
+    revision_checked: 97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3
+    created: "2025-06-03"
+    last_modified: "2026-04-20"
+    downloads: 5907241
+    likes: 1369
+    formats: [safetensors (+ onnx in repo)]
+    allow_patterns: ["model.safetensors", "*.json", "*.txt", "1_Pooling/*"]
+    est_selected_gb: 1.2
+    mac_m2_8gb: "Excellent"
+    reason: Recent multilingual embedding model with permissive license.
+    risks: Repo storage ~10 GB due to extra formats; use patterns.
+
+  - repo_id: intfloat/multilingual-e5-large
+    developer: Microsoft Research (intfloat)
+    family: E5
+    category: Embedding-Models
+    priority: Medium
+    model_type: Multilingual embeddings
+    params: "560M"
+    license: mit
+    gated: false
+    revision_checked: 3d7cfbdacd47fdda877c5cd8a79fbcc4f2a574f3
+    last_modified: "2026-04-02"
+    downloads: 7499312
+    likes: 1292
+    formats: [safetensors, onnx, pytorch]
+    allow_patterns: ["model.safetensors", "*.json", "sentencepiece.bpe.model", "1_Pooling/*"]
+    est_selected_gb: 2.3
+    mac_m2_8gb: "Good"
+    reason: Widely used multilingual baseline.
+    risks: Needs "query:"/"passage:" prefixes for good results.
+
+  - repo_id: sentence-transformers/all-MiniLM-L6-v2
+    developer: sentence-transformers
+    family: MiniLM
+    category: Embedding-Models
+    priority: Medium
+    model_type: English embeddings
+    params: "23M"
+    license: apache-2.0
+    gated: false
+    revision_checked: 1110a243fdf4706b3f48f1d95db1a4f5529b4d41
+    last_modified: "2026-06-01"
+    downloads: 173717637
+    likes: 6106
+    formats: [safetensors, onnx, openvino]
+    allow_patterns: ["model.safetensors", "*.json", "*.txt", "1_Pooling/*"]
+    est_selected_gb: 0.1
+    mac_m2_8gb: "Excellent"
+    reason: The standard tiny baseline used in tutorials and tests.
+    risks: English only.
+
+  # ---------------------------------------------------------------- Reranking
+  - repo_id: BAAI/bge-reranker-v2-m3
+    developer: Beijing Academy of AI
+    family: BGE
+    category: Reranking-Models
+    priority: High
+    model_type: Cross-encoder reranker (multilingual)
+    params: "568M"
+    license: apache-2.0
+    gated: false
+    revision_checked: 953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e
+    created: "2024-03-15"
+    last_modified: "2024-06-24"
+    downloads: 14566530
+    likes: 1283
+    formats: [safetensors]
+    allow_patterns: ["model.safetensors", "*.json", "sentencepiece.bpe.model"]
+    est_selected_gb: 2.3
+    mac_m2_8gb: "Good"
+    reason: Pairs with bge-m3 for Arabic/English RAG.
+    risks: Slower than bi-encoders; rerank top-k only.
+
+  - repo_id: Qwen/Qwen3-Reranker-0.6B
+    developer: Qwen (Alibaba Cloud)
+    family: Qwen
+    category: Reranking-Models
+    priority: Medium
+    model_type: LLM-based reranker
+    params: "596M"
+    license: apache-2.0
+    gated: false
+    revision_checked: e61197ed45024b0ed8a2d74b80b4d909f1255473
+    created: "2025-05-29"
+    last_modified: "2026-04-16"
+    downloads: 1174270
+    likes: 394
+    formats: [safetensors]
+    allow_patterns: []
+    est_selected_gb: 1.2
+    mac_m2_8gb: "Excellent"
+    reason: Modern permissive reranker matching Qwen3-Embedding.
+    risks: Requires the specific prompt format from its model card.
