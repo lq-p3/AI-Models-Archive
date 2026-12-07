@@ -170,8 +170,10 @@ def cmd_status(cfg: AppConfig, _: argparse.Namespace) -> int:
     stats = ModelRegistry(cfg.registry_path).stats()
     print(f"Archive : {cfg.archive_root}")
     print(f"Disk    : {human_size(disk.free_bytes)} free of {human_size(disk.total_bytes)} ({disk.source})")
-    print(f"Models  : {stats['count']}  using {human_size(stats['total_bytes'])}")
-    print(json.dumps(stats["by_category"], indent=2))
+    planned = stats["by_status"].get("planned", 0)
+    print(f"Models  : {stats['count'] - planned} archived/registered, {planned} planned (catalog)")
+    print(f"Size    : {human_size(stats['total_bytes'])}")
+    print(f"Status  : {json.dumps(stats['by_status'])}")
     return 0
 
 

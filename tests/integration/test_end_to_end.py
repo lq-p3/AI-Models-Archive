@@ -51,7 +51,7 @@ def test_cli_init_export_status_discover(tmp_path, monkeypatch, capsys) -> None:
     assert main(["--config", cfg, "export"]) == 0
     assert main(["--config", cfg, "status"]) == 0
     assert main(["--config", cfg, "duplicates"]) == 0
-    assert "Models  : 0" in capsys.readouterr().out
+    assert "Models  : 0 archived/registered, 0 planned" in capsys.readouterr().out
 
 
 def test_module_entrypoint_help() -> None:
