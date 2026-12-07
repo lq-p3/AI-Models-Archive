@@ -1,0 +1,10 @@
+# Import an archived GGUF into Ollama (no internet needed).
+#   cp Modelfile.example Modelfile   # edit the FROM path
+#   ollama create qwen2.5-1.5b-archive -f Modelfile
+#   ollama run qwen2.5-1.5b-archive
+#
+# In Docker:  docker run -d -v ollama:/root/.ollama -v /path/AI-Archive:/archive:ro -p 127.0.0.1:11434:11434 ollama/ollama
+#             docker exec -it <container> ollama create qwen2.5-1.5b-archive -f /archive/.../Modelfile
+FROM ./qwen2.5-1.5b-instruct-q4_k_m.gguf
+PARAMETER num_ctx 4096
+PARAMETER temperature 0.7

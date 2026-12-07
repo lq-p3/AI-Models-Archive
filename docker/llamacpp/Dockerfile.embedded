@@ -1,0 +1,10 @@
+# Self-contained image: llama.cpp server + one GGUF baked in (runs with no network).
+# Build from the folder that contains the .gguf:
+#   docker build -f /path/to/repo/docker/llamacpp/Dockerfile.embedded \
+#     --build-arg GGUF=qwen2.5-1.5b-instruct-q4_k_m.gguf -t archive/qwen2.5-1.5b-q4km:91cad51 .
+ARG LLAMA_CPP_IMAGE=ghcr.io/ggml-org/llama.cpp:server
+FROM ${LLAMA_CPP_IMAGE}
+ARG GGUF
+COPY ${GGUF} /models/model.gguf
+EXPOSE 8080
+CMD ["-m", "/models/model.gguf", "--host", "0.0.0.0", "--port", "8080", "-c", "4096"]

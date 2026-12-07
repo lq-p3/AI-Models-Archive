@@ -1,0 +1,25 @@
+# Local stack: dashboard + optional llama.cpp server for archived GGUF models.
+#   ARCHIVE_DIR=/path/to/AI-Archive docker compose up dashboard
+#   ARCHIVE_DIR=... GGUF_PATH=Original-Models/.../model.gguf docker compose --profile llm up
+services:
+  dashboard:
+    build: .
+    image: ai-models-archive/dashboard:1.0.0
+    ports:
+      - "127.0.0.1:8501:8501"
+    volumes:
+      - ${ARCHIVE_DIR:-./AI-Archive}:/archive
+    environment:
+      - HF_TOKEN=${HF_TOKEN:-}
+    restart: unless-stopped
+
+  llamacpp:
+    profiles: ["llm"]
+    build: ./docker/llamacpp
+    image: ai-models-archive/llamacpp-server:1.0.0
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ${ARCHIVE_DIR:-./AI-Archive}:/models:ro
+    command: ["-m", "/models/${GGUF_PATH:?set GGUF_PATH relative to the archive}", "--host", "0.0.0.0", "--port", "8080", "-c", "4096"]
+    network_mode: bridge
