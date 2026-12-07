@@ -1,0 +1,57 @@
+# AI Models Archive — configuration
+# Override any path with environment variables (see .env.example).
+
+# Colab path of the archive on Google Drive. On a Mac, point AIA_ARCHIVE_ROOT
+# to a synced Drive folder or an external disk instead.
+archive_root: /content/drive/MyDrive/AI-Archive
+
+catalog_path: data/model_catalog.yaml
+
+storage:
+  reserve_gb: 10        # always keep this much free on Drive
+  max_download_gb: 20   # refuse any single run larger than this (override with --force)
+
+download:
+  max_workers: 4        # parallel file downloads
+  max_retries: 5        # network / 429 / 5xx retries with exponential backoff
+  backoff_seconds: 10
+
+hardware:
+  name: MacBook Pro M2 8GB
+  ram_gb: 8
+  usable_fraction: 0.65 # share of unified memory realistically free for a model
+
+categories:
+  - Original-Models
+  - Abliterated-Models
+  - Coding-Models
+  - Reasoning-Models
+  - Arabic-Models
+  - Vision-Models
+  - Multimodal-Models
+  - Audio-Models
+  - Embedding-Models
+  - Reranking-Models
+
+support_dirs:
+  - Docker-Images
+  - Runtime-Environments
+  - Documentation
+  - Reports
+  - Model-Registry
+  - Logs
+  - Scripts
+
+# Authors scanned by `discover --new`
+tracked_authors:
+  - Qwen
+  - deepseek-ai
+  - meta-llama
+  - mistralai
+  - google
+  - microsoft
+  - tiiuae
+  - HuggingFaceTB
+  - humain-ai
+  - inception42
+  - BAAI

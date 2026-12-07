@@ -1,0 +1,15 @@
+# Public commit SHAs (40 hex) and model SHA256 hashes (64 hex) are expected in
+# these files; they are integrity data, not secrets.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Model integrity hashes and commit ids"
+paths = [
+  '''data/model_catalog\.yaml''',
+  '''scripts/seed_screenshot_registry\.py''',
+]
+regexes = [
+  '''\b[0-9a-f]{40}\b''',
+  '''\b[0-9a-f]{64}\b''',
+]

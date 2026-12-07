@@ -1,0 +1,57 @@
+# --- Model weights & large artifacts: these live in Google Drive, never in git ---
+*.gguf
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.h5
+*.msgpack
+*.mlmodelc.zip
+*.tar
+*.tar.gz
+*.incomplete
+AI-Archive/
+models/
+.cache/
+
+# --- Registry & runtime data ---
+*.db
+*.sqlite
+*.sqlite3
+Logs/
+Reports/
+*.jsonl
+
+# --- Secrets ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.streamlit/secrets.toml
+token*
+!tests/**/token*
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# --- Notebooks / editors / OS ---
+.ipynb_checkpoints/
+.idea/
+.vscode/
+.DS_Store
