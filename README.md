@@ -29,6 +29,7 @@ official hashes) and the verified catalog. The free-space figure comes from the 
 - **Dashboard**: built with Streamlit, in Arabic and English with RTL support and a dark theme. It shows metrics and charts, offers search and filters, can plan and archive a model, re-verify files and find duplicates, and lists errors and reports.
 - **Update monitor**: shows which models have newer commits, which repos are gone, gated or renamed, and which licenses changed. **Old versions are never replaced.**
 - **Docker runtimes**: llama.cpp server, Transformers CPU and Ollama, exported as TAR with checksums and offline restore instructions for ARM64 and AMD64.
+- **Abliterated models**: discovery on the Hub for Qwen, Llama, DeepSeek, Gemma, Mistral and Phi, with publisher trust tiers. A verified catalog of 6 model groups and 12 repositories (471.3 GB in total) links each abliterated weights repo and its separate GGUF repo to the original model. Each **complete repository** is archived, with every quantization level, pinned to a verified commit. Downloads start only after you approve the exact size. A dedicated dashboard section covers comparison, licenses, progress, versions and reports. See [docs/ABLITERATED_MODELS.md](docs/ABLITERATED_MODELS.md).
 - **Safety by default**: repository code is never executed, `trust_remote_code` is never used, nothing is deleted, and gated repositories are never bypassed.
 
 ## Architecture
@@ -47,13 +48,15 @@ flowchart LR
         IC[integrity_checker]
         REG[model_registry]
         UC[update_checker]
+        AB[abliterated]
         HC[hub_client]
     end
     HF[(Hugging Face Hub)]
     GD[(Google Drive<br/>AI-Archive/)]
     SQL[(SQLite registry)]
 
-    NB & CLI & DB --> AM & DISC & UC & REG
+    NB & CLI & DB --> AM & DISC & UC & REG & AB
+    AB --> AM & HC & REG
     AM --> SM & IC & REG & HC
     DISC --> HC
     UC --> HC & REG
@@ -140,6 +143,7 @@ streamlit run dashboard.py
 | `check-updates` | Compare archived revisions with the Hub and write a report |
 | `export` | Export the registry to CSV, Excel and JSON |
 | `status` | Show disk and registry summary |
+| `abliterated discover\|verify\|compare\|plan\|archive\|progress\|versions\|report` | Abliterated models: Hub search, live verification, original-vs-abliterated comparison, full-repository archiving (`archive` requires `--approve-gb <size from plan>`), progress read from disk, archived versions, CSV/Excel/JSON/Markdown report |
 
 Common options: `--revision <sha|tag>`, `--include <glob…>`, `--exclude <glob…>`, `--priority`, `--force` (allows exceeding the per-run limit only, never the free-space reserve).
 
@@ -151,6 +155,10 @@ Common options: `--revision <sha|tag>`, `--include <glob…>`, `--exclude <glob�
 
 The target catalog (31 models, ≈154 GB if everything is archived) is in [docs/MODEL_CATALOG.md](docs/MODEL_CATALOG.md).
 Suggested first batch: the 6 remaining **Critical** models, about **31 GB**.
+
+Abliterated catalog: 12 repositories, **471.3 GB** for the complete repositories. **Nothing from it has been downloaded
+yet.** Each batch is planned, then approved by size, then archived in Colab
+([docs/ABLITERATED_CATALOG.md](docs/ABLITERATED_CATALOG.md)).
 
 ## Docker
 
@@ -180,6 +188,8 @@ CI runs lint, type checks and tests on Python 3.11 and 3.12 for every push and P
 - [ARCHITECTURE.md](ARCHITECTURE.md): design, modules, data model and design decisions
 - [SECURITY.md](SECURITY.md): threat model and safe handling of model files
 - [docs/MODEL_CATALOG.md](docs/MODEL_CATALOG.md): the evaluated model list
+- [docs/ABLITERATED_MODELS.md](docs/ABLITERATED_MODELS.md): abliterated models: risks, licenses, layout, workflow (Arabic)
+- [docs/ABLITERATED_CATALOG.md](docs/ABLITERATED_CATALOG.md): verified abliterated repositories with exact sizes
 - [CHANGELOG.md](CHANGELOG.md)
 
 ## License & attribution
@@ -187,6 +197,8 @@ CI runs lint, type checks and tests on Python 3.11 and 3.12 for every push and P
 The project code is released under the [MIT License](LICENSE). Each archived model
 keeps **its own license** (Apache-2.0, MIT, Llama 3.2, Gemma Terms, Qwen Research,
 TII Falcon …), which is stored next to its weights and governs any use of them.
+Abliterated derivatives are published by third parties (huihui-ai, mlabonne, failspy, mradermacher). The original model's
+license and terms still apply to them, and they are kept for research and evaluation only.
 Built on [`huggingface_hub`](https://github.com/huggingface/huggingface_hub) (Apache-2.0),
 [Streamlit](https://github.com/streamlit/streamlit) (Apache-2.0), pandas (BSD-3), Plotly (MIT) and PyYAML (MIT).
 

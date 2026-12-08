@@ -75,6 +75,8 @@ class HubBackend(Protocol):
 
     def list_models(self, author: str, limit: int, sort: str) -> list[dict[str, Any]]: ...
 
+    def search_models(self, search: str, author: str | None, limit: int) -> list[dict[str, Any]]: ...
+
 
 def _first(value: Any) -> Any:
     if isinstance(value, list):
@@ -170,19 +172,23 @@ class HfHubBackend:
         )
 
     def list_models(self, author: str, limit: int = 20, sort: str = "downloads") -> list[dict[str, Any]]:
-        results = []
-        for m in self.api.list_models(author=author, sort=sort, limit=limit):  # type: ignore[arg-type]
-            results.append(
-                {
-                    "repo_id": m.id,
-                    "downloads": getattr(m, "downloads", None),
-                    "likes": getattr(m, "likes", None),
-                    "pipeline_tag": getattr(m, "pipeline_tag", None),
-                    "created_at": str(getattr(m, "created_at", "") or ""),
-                    "last_modified": str(getattr(m, "last_modified", "") or ""),
-                }
-            )
-        return results
+        return [_model_row(m) for m in self.api.list_models(author=author, sort=sort, limit=limit)]  # type: ignore[arg-type]
+
+    def search_models(self, search: str, author: str | None = None, limit: int = 50) -> list[dict[str, Any]]:
+        """Full-text search on the Hub (used by the abliterated-model discovery)."""
+        found = self.api.list_models(search=search, author=author, sort="downloads", limit=limit)  # type: ignore[arg-type]
+        return [_model_row(m) for m in found]
+
+
+def _model_row(m: Any) -> dict[str, Any]:
+    return {
+        "repo_id": m.id,
+        "downloads": getattr(m, "downloads", None),
+        "likes": getattr(m, "likes", None),
+        "pipeline_tag": getattr(m, "pipeline_tag", None),
+        "created_at": str(getattr(m, "created_at", "") or ""),
+        "last_modified": str(getattr(m, "last_modified", "") or ""),
+    }
 
 
 def is_retryable(exc: BaseException) -> bool:

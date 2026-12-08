@@ -12,6 +12,7 @@ discover        catalog evaluation table, optional live refresh / new models
 check-updates   compare archived revisions with the Hub, write a report
 export          registry -> CSV / Excel / JSON
 status          disk usage + registry summary
+abliterated     discover | verify | compare | plan | archive | progress | versions | report
 """
 
 from __future__ import annotations
@@ -22,6 +23,9 @@ import os
 import sys
 from pathlib import Path
 
+import pandas as pd
+
+from . import abliterated as ab
 from .archive_manager import ArchiveManager, ArchiveRequest
 from .config import AppConfig, load_config
 from .hub_client import HfHubBackend
@@ -177,6 +181,67 @@ def cmd_status(cfg: AppConfig, _: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_abliterated(cfg: AppConfig, args: argparse.Namespace) -> int:
+    groups = ab.load_abliterated_catalog(cfg.abliterated.catalog_path, cfg.abliterated.families)
+    registry = ModelRegistry(cfg.registry_path)
+    reports = cfg.reports_dir
+    action = args.action
+
+    if action == "discover":
+        known = {v.repo_id for g in groups for v in g.variants}
+        df = ab.discover(_backend(), cfg, args.family or None, known, args.query or "")
+        reports.mkdir(parents=True, exist_ok=True)
+        out = reports / "abliterated_discovery.csv"
+        df.to_csv(out, index=False)
+        print(df.to_string(index=False) if not df.empty else "No results.")
+        print(f"\n{len(df)} candidates -> {out}\nCandidates are not archived until verified and added to the catalog.")
+        return 0
+
+    selection = ab.select(groups, args.group or (), args.role or ab.ROLES, args.family or ())
+    if action == "compare":
+        chosen = {g.id for g, _ in selection}
+        print(ab.comparison_dataframe([g for g in groups if g.id in chosen]).to_string(index=False))
+        return 0
+    if action == "verify":
+        backend = _backend()
+        rows = [ab.verify_repo(backend, v.repo_id, v) for _, v in selection]
+        df = pd.DataFrame(rows)
+        reports.mkdir(parents=True, exist_ok=True)
+        df.to_csv(reports / "abliterated_verify.csv", index=False)
+        print(df.to_string(index=False))
+        return 0 if (df["availability"] == "OK").all() else 1
+    if action == "versions":
+        print(ab.versions(registry, groups).to_string(index=False))
+        return 0
+    if action == "report":
+        for kind, path in ab.write_report(registry, groups, cfg, reports).items():
+            print(f"{kind:5s} -> {path}")
+        return 0
+
+    archiver = ab.AbliteratedArchiver(cfg, _backend(), registry)
+    batch = archiver.plan(selection, latest=args.latest)
+    print(batch.table().to_string(index=False))
+    print()
+    print(batch.describe())
+    if action == "plan":
+        return 0 if batch.storage.ok else 2
+    if action == "progress":
+        print(ab.progress(batch).to_string(index=False))
+        return 0
+    # action == "archive"
+    try:
+        results = archiver.archive(
+            batch, args.approve_gb, progress=lambda n, total, repo: print(f"[{n}/{total}] {repo}", flush=True)
+        )
+    except ab.ApprovalRequired as exc:
+        print(f"\nNot started: {exc}")
+        return 3
+    for r in results:
+        print(f"{r.status:10s} {r.repo_id}  {r.integrity or ''} {r.error or ''}")
+    ab.write_report(registry, groups, cfg, reports)
+    return 0 if all(r.status in ("complete", "skipped") for r in results) else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="ai_archive", description="AI Models Archive System")
     parser.add_argument("--config", default="config.yaml")
@@ -210,6 +275,16 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("check-updates")
     sub.add_parser("export")
     sub.add_parser("status")
+    p = sub.add_parser("abliterated", help="abliterated models: discovery and full-repository archiving")
+    p.add_argument(
+        "action", choices=["discover", "verify", "compare", "plan", "archive", "progress", "versions", "report"]
+    )
+    p.add_argument("--group", action="append", help="catalog group id (repeatable), default: all")
+    p.add_argument("--family", action="append", help="Qwen, Llama, DeepSeek, Gemma, Mistral, Phi (repeatable)")
+    p.add_argument("--role", action="append", choices=list(ab.ROLES), help="weights and/or gguf, default: both")
+    p.add_argument("--latest", action="store_true", help="archive current main instead of the verified commit")
+    p.add_argument("--approve-gb", type=float, help="approve the exact download size shown by `plan`")
+    p.add_argument("--query", help="extra search words for discover")
     return parser
 
 
@@ -224,6 +299,7 @@ COMMANDS = {
     "check-updates": cmd_check_updates,
     "export": cmd_export,
     "status": cmd_status,
+    "abliterated": cmd_abliterated,
 }
 
 

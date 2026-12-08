@@ -1,0 +1,363 @@
+# Abliterated models — verified catalog
+#
+# Every repository below was read from the official Hugging Face API
+# (https://huggingface.co/api/models/<repo_id>?blobs=true) on 2026-12-08:
+# commit SHA, license, gated flag, base_model and the exact byte size of every file.
+# These are snapshots. `python -m ai_archive abliterated verify` re-reads them live and
+# flags any repository whose commit changed since this check.
+#
+# role: weights = original-precision weights (safetensors, BF16/FP16/FP32)
+#       gguf    = llama.cpp quantizations (every level published in the repo)
+# Separate repos for weights and quantizations are kept as separate repos linked
+# to one model group, as the archive policy requires.
+#
+# Abliterated models have their refusal behaviour removed. See
+# docs/ABLITERATED_MODELS.md for risks, reliability limits and license duties.
+verified_on: '2026-12-08'
+groups:
+- id: qwen3-8b
+  family: Qwen
+  params: 8B
+  original:
+    repo_id: Qwen/Qwen3-8B
+    developer: Qwen
+    license: apache-2.0
+    gated: false
+    revision_checked: b968826d9c46dd6066d109eabc6255188de91218
+    total_bytes: 16397461266
+  variants:
+  - repo_id: huihui-ai/Huihui-Qwen3-8B-abliterated-v2
+    role: weights
+    developer: huihui-ai
+    license: apache-2.0
+    license_link: https://huggingface.co/Qwen/Qwen3-8B/blob/main/LICENSE
+    gated: false
+    base_model: Qwen/Qwen3-8B
+    revision_checked: 7d89db76029281fd8f3e6698a8e30738608105a9
+    last_modified: '2025-06-18'
+    notes: No LICENSE file in the repo; the card links the upstream Qwen license, which is archived as a reference.
+    files:
+      .gitattributes: 1570
+      README.md: 11568
+      added_tokens.json: 735
+      chat_template.jinja: 4200
+      config.json: 759
+      generation_config.json: 227
+      merges.txt: 1671853
+      model-00001-of-00004.safetensors: 4902257696
+      model-00002-of-00004.safetensors: 4915960368
+      model-00003-of-00004.safetensors: 4983068496
+      model-00004-of-00004.safetensors: 1580230264
+      model.safetensors.index.json: 33284
+      special_tokens_map.json: 644
+      tokenizer.json: 11422654
+      tokenizer_config.json: 5643
+      vocab.json: 2776833
+  - repo_id: mradermacher/Huihui-Qwen3-8B-abliterated-v2-GGUF
+    role: gguf
+    developer: mradermacher
+    license: apache-2.0
+    license_link: https://huggingface.co/Qwen/Qwen3-8B/blob/main/LICENSE
+    gated: false
+    base_model: huihui-ai/Huihui-Qwen3-8B-abliterated-v2
+    revision_checked: 64c8e52a68276ef181b7695813c5883070b783a0
+    last_modified: '2025-07-11'
+    files:
+      .gitattributes: 2458
+      Huihui-Qwen3-8B-abliterated-v2.IQ4_XS.gguf: 4593293056
+      Huihui-Qwen3-8B-abliterated-v2.Q2_K.gguf: 3281729280
+      Huihui-Qwen3-8B-abliterated-v2.Q3_K_L.gguf: 4431390464
+      Huihui-Qwen3-8B-abliterated-v2.Q3_K_M.gguf: 4124157696
+      Huihui-Qwen3-8B-abliterated-v2.Q3_K_S.gguf: 3769607936
+      Huihui-Qwen3-8B-abliterated-v2.Q4_K_M.gguf: 5027780352
+      Huihui-Qwen3-8B-abliterated-v2.Q4_K_S.gguf: 4802008832
+      Huihui-Qwen3-8B-abliterated-v2.Q5_K_M.gguf: 5851109120
+      Huihui-Qwen3-8B-abliterated-v2.Q5_K_S.gguf: 5720758016
+      Huihui-Qwen3-8B-abliterated-v2.Q6_K.gguf: 6725895936
+      Huihui-Qwen3-8B-abliterated-v2.Q8_0.gguf: 8709515008
+      Huihui-Qwen3-8B-abliterated-v2.f16.gguf: 16388040448
+      README.md: 3870
+- id: llama-3.1-8b-instruct
+  family: Llama
+  params: 8B
+  original:
+    repo_id: meta-llama/Llama-3.1-8B-Instruct
+    developer: Meta
+    license: llama3.1
+    gated: manual
+    revision_checked: 0e9e39f249a16976918f6564b8830bc894c89659
+    total_bytes: null
+    used_storage_bytes: 32123357950
+  variants:
+  - repo_id: mlabonne/Meta-Llama-3.1-8B-Instruct-abliterated
+    role: weights
+    developer: mlabonne
+    license: llama3.1
+    gated: false
+    base_model: meta-llama/Meta-Llama-3.1-8B-Instruct
+    revision_checked: 368c8ed94ce4c986e7b9ca5c159651ef753908ce
+    last_modified: '2024-09-14'
+    notes: Llama 3.1 Community License applies even though this derivative repo is not gated; no LICENSE file in the repo.
+    files:
+      .gitattributes: 1519
+      README.md: 4366
+      config.json: 855
+      generation_config.json: 194
+      model-00001-of-00004.safetensors: 4976698672
+      model-00002-of-00004.safetensors: 4999802720
+      model-00003-of-00004.safetensors: 4915916176
+      model-00004-of-00004.safetensors: 1168138808
+      model.safetensors.index.json: 23950
+      special_tokens_map.json: 296
+      tokenizer.json: 9085657
+      tokenizer_config.json: 50870
+  - repo_id: mlabonne/Meta-Llama-3.1-8B-Instruct-abliterated-GGUF
+    role: gguf
+    developer: mlabonne
+    license: llama3.1
+    gated: false
+    base_model: meta-llama/Meta-Llama-3.1-8B-Instruct
+    revision_checked: 9a44c6b2a6e355dfd5beea6f5d5ad47412b632da
+    last_modified: '2024-08-03'
+    files:
+      .gitattributes: 2120
+      README.md: 784
+      meta-llama-3.1-8b-instruct-abliterated.Q2_K.gguf: 3179131968
+      meta-llama-3.1-8b-instruct-abliterated.Q3_K_M.gguf: 4018918464
+      meta-llama-3.1-8b-instruct-abliterated.Q4_K_M.gguf: 4920734784
+      meta-llama-3.1-8b-instruct-abliterated.Q5_K_M.gguf: 5732987968
+      meta-llama-3.1-8b-instruct-abliterated.Q6_K.gguf: 6596006976
+      meta-llama-3.1-8b-instruct-abliterated.Q8_0.gguf: 8540771392
+      meta-llama-3.1-8b-instruct-abliterated.bf16.gguf: 16068891712
+- id: deepseek-r1-distill-qwen-7b
+  family: DeepSeek
+  params: 7B
+  original:
+    repo_id: deepseek-ai/DeepSeek-R1-Distill-Qwen-7B
+    developer: DeepSeek
+    license: mit
+    gated: false
+    revision_checked: 916b56a44061fd5cd7d6a8fb632557ed4f724f60
+    total_bytes: 15239131423
+  variants:
+  - repo_id: huihui-ai/DeepSeek-R1-Distill-Qwen-7B-abliterated-v2
+    role: weights
+    developer: huihui-ai
+    license: null
+    gated: false
+    base_model: deepseek-ai/DeepSeek-R1-Distill-Qwen-7B
+    revision_checked: 03f2ebe6efc082cd416af9bce842c8b65f7484a2
+    last_modified: '2025-02-16'
+    notes: License not declared in metadata; the repo ships the upstream LICENSE file (MIT, DeepSeek). Read it before use.
+    files:
+      .gitattributes: 1570
+      LICENSE: 1064
+      README.md: 1382
+      config.json: 708
+      generation_config.json: 190
+      model-00001-of-00004.safetensors: 4877660776
+      model-00002-of-00004.safetensors: 4932751008
+      model-00003-of-00004.safetensors: 4330865200
+      model-00004-of-00004.safetensors: 1089994880
+      model.safetensors.index.json: 28098
+      special_tokens_map.json: 508
+      tokenizer.json: 11422778
+      tokenizer_config.json: 6949
+  - repo_id: mradermacher/DeepSeek-R1-Distill-Qwen-7B-abliterated-v2-GGUF
+    role: gguf
+    developer: mradermacher
+    license: null
+    gated: false
+    base_model: huihui-ai/DeepSeek-R1-Distill-Qwen-7B-abliterated-v2
+    revision_checked: f9607eaf3f221f68fe93994e65aaa42ae62d026f
+    last_modified: '2025-02-01'
+    notes: License not declared in metadata; inherits the upstream MIT license of DeepSeek-R1-Distill-Qwen-7B.
+    files:
+      .gitattributes: 2602
+      DeepSeek-R1-Distill-Qwen-7B-abliterated-v2.IQ4_XS.gguf: 4250299008
+      DeepSeek-R1-Distill-Qwen-7B-abliterated-v2.Q2_K.gguf: 3015940736
+      DeepSeek-R1-Distill-Qwen-7B-abliterated-v2.Q3_K_L.gguf: 4088459904
+      DeepSeek-R1-Distill-Qwen-7B-abliterated-v2.Q3_K_M.gguf: 3808391808
+      DeepSeek-R1-Distill-Qwen-7B-abliterated-v2.Q3_K_S.gguf: 3492369024
+      DeepSeek-R1-Distill-Qwen-7B-abliterated-v2.Q4_K_M.gguf: 4683074176
+      DeepSeek-R1-Distill-Qwen-7B-abliterated-v2.Q4_K_S.gguf: 4457769600
+      DeepSeek-R1-Distill-Qwen-7B-abliterated-v2.Q5_K_M.gguf: 5444831872
+      DeepSeek-R1-Distill-Qwen-7B-abliterated-v2.Q5_K_S.gguf: 5315177088
+      DeepSeek-R1-Distill-Qwen-7B-abliterated-v2.Q6_K.gguf: 6254199424
+      DeepSeek-R1-Distill-Qwen-7B-abliterated-v2.Q8_0.gguf: 8098525824
+      DeepSeek-R1-Distill-Qwen-7B-abliterated-v2.f16.gguf: 15237853824
+      README.md: 3915
+- id: gemma-3-4b-it
+  family: Gemma
+  params: 4B
+  original:
+    repo_id: google/gemma-3-4b-it
+    developer: Google
+    license: gemma
+    gated: manual
+    revision_checked: 093f9f388b31de276ce2de164bdc2081324b9767
+    total_bytes: null
+  variants:
+  - repo_id: mlabonne/gemma-3-4b-it-abliterated-v2
+    role: weights
+    developer: mlabonne
+    license: gemma
+    gated: false
+    base_model: google/gemma-3-4b-it
+    revision_checked: 375331eeafe1b66df84075c63e5cadb13ff42b94
+    last_modified: '2025-05-29'
+    notes: Gemma Terms of Use apply although this derivative is not gated. Weights are stored in float32 (~15.5 GB).
+    files:
+      .gitattributes: 1570
+      README.md: 2131
+      added_tokens.json: 35
+      config.json: 927
+      generation_config.json: 210
+      model-00001-of-00004.safetensors: 4992144616
+      model-00002-of-00004.safetensors: 4928888200
+      model-00003-of-00004.safetensors: 4907914352
+      model-00004-of-00004.safetensors: 692156768
+      model.safetensors.index.json: 37272
+      special_tokens_map.json: 662
+      tokenizer.json: 33384568
+      tokenizer.model: 4689074
+      tokenizer_config.json: 1156999
+  - repo_id: mlabonne/gemma-3-4b-it-abliterated-v2-GGUF
+    role: gguf
+    developer: mlabonne
+    license: gemma
+    gated: false
+    base_model: mlabonne/gemma-3-4b-it-abliterated-v2
+    revision_checked: 63e82692eb4361788cdfdf01491bdbda28858737
+    last_modified: '2025-05-29'
+    files:
+      .gitattributes: 1975
+      README.md: 2105
+      gemma-3-4b-it-abliterated-v2.q2_k.gguf: 1729164096
+      gemma-3-4b-it-abliterated-v2.q3_k_m.gguf: 2098459456
+      gemma-3-4b-it-abliterated-v2.q4_k_m.gguf: 2489893696
+      gemma-3-4b-it-abliterated-v2.q5_k_m.gguf: 2829697856
+      gemma-3-4b-it-abliterated-v2.q6_k.gguf: 3190739776
+      gemma-3-4b-it-abliterated-v2.q8_0.gguf: 4130401856
+- id: mistral-small-3.2-24b-instruct-2506
+  family: Mistral
+  params: 24B
+  original:
+    repo_id: mistralai/Mistral-Small-3.2-24B-Instruct-2506
+    developer: Mistral AI
+    license: apache-2.0
+    gated: false
+    revision_checked: 95a6d26c4bfb886c58daf9d3f7332c857cb27b43
+    total_bytes: null
+  variants:
+  - repo_id: huihui-ai/Huihui-Mistral-Small-3.2-24B-Instruct-2506-abliterated
+    role: weights
+    developer: huihui-ai
+    license: apache-2.0
+    gated: false
+    base_model: mistralai/Mistral-Small-3.2-24B-Instruct-2506
+    revision_checked: 7526a40541895942da4ad7b61611443b94f7c842
+    last_modified: '2025-07-03'
+    notes: Large (~48 GB BF16). Does not run on an 8 GB Mac; archive for preservation only.
+    files:
+      .gitattributes: 1567
+      README.md: 7224
+      SYSTEM_PROMPT.txt: 2384
+      chat_template.jinja: 14722
+      config.json: 1349
+      generation_config.json: 180
+      model-00001-of-00010.safetensors: 4883550696
+      model-00002-of-00010.safetensors: 4781593336
+      model-00003-of-00010.safetensors: 4886472224
+      model-00004-of-00010.safetensors: 4781593376
+      model-00005-of-00010.safetensors: 4781593368
+      model-00006-of-00010.safetensors: 4886472248
+      model-00007-of-00010.safetensors: 4781593376
+      model-00008-of-00010.safetensors: 4781593368
+      model-00009-of-00010.safetensors: 4886472248
+      model-00010-of-00010.safetensors: 4571866320
+      model.safetensors.index.json: 58537
+      params.json: 768
+      preprocessor_config.json: 634
+      processor_config.json: 189
+      special_tokens_map.json: 21440
+      tekken.json: 19399895
+      tokenizer_config.json: 213240
+  - repo_id: mradermacher/Huihui-Mistral-Small-3.2-24B-Instruct-2506-abliterated-llamacppfixed-GGUF
+    role: gguf
+    developer: mradermacher
+    license: apache-2.0
+    gated: false
+    base_model: nicoboss/Huihui-Mistral-Small-3.2-24B-Instruct-2506-abliterated-llamacppfixed
+    revision_checked: 4737318711c389a453d274fea0ee9b2bd009b573
+    last_modified: '2025-07-31'
+    notes: Quantized from a llama.cpp-compatibility fix of the huihui-ai weights (nicoboss). Includes mmproj vision projectors.
+    files:
+      .gitattributes: 3043
+      Huihui-Mistral-Small-3.2-24B-Instruct-2506-abliterated-llamacppfixed.IQ4_XS.gguf: 12890001728
+      Huihui-Mistral-Small-3.2-24B-Instruct-2506-abliterated-llamacppfixed.Q2_K.gguf: 8890339648
+      Huihui-Mistral-Small-3.2-24B-Instruct-2506-abliterated-llamacppfixed.Q3_K_L.gguf: 12400775488
+      Huihui-Mistral-Small-3.2-24B-Instruct-2506-abliterated-llamacppfixed.Q3_K_M.gguf: 11474096448
+      Huihui-Mistral-Small-3.2-24B-Instruct-2506-abliterated-llamacppfixed.Q3_K_S.gguf: 10400289088
+      Huihui-Mistral-Small-3.2-24B-Instruct-2506-abliterated-llamacppfixed.Q4_K_M.gguf: 14333923648
+      Huihui-Mistral-Small-3.2-24B-Instruct-2506-abliterated-llamacppfixed.Q4_K_S.gguf: 13549293888
+      Huihui-Mistral-Small-3.2-24B-Instruct-2506-abliterated-llamacppfixed.Q5_K_M.gguf: 16763998528
+      Huihui-Mistral-Small-3.2-24B-Instruct-2506-abliterated-llamacppfixed.Q5_K_S.gguf: 16304427328
+      Huihui-Mistral-Small-3.2-24B-Instruct-2506-abliterated-llamacppfixed.Q6_K.gguf: 19345953088
+      Huihui-Mistral-Small-3.2-24B-Instruct-2506-abliterated-llamacppfixed.Q8_0.gguf: 25054794048
+      Huihui-Mistral-Small-3.2-24B-Instruct-2506-abliterated-llamacppfixed.mmproj-Q8_0.gguf: 467143552
+      Huihui-Mistral-Small-3.2-24B-Instruct-2506-abliterated-llamacppfixed.mmproj-f16.gguf: 878054272
+      README.md: 5266
+- id: phi-3-mini-128k-instruct
+  family: Phi
+  params: 3.8B
+  original:
+    repo_id: microsoft/Phi-3-mini-128k-instruct
+    developer: Microsoft
+    license: mit
+    gated: false
+    revision_checked: f3c06aed622e14ca0abf5115094e4fc9a9948f36
+    total_bytes: null
+  variants:
+  - repo_id: failspy/Phi-3-mini-128k-instruct-abliterated-v3
+    role: weights
+    developer: failspy
+    license: mit
+    license_link: https://huggingface.co/microsoft/Phi-3-medium-4k-instruct/resolve/main/LICENSE
+    gated: false
+    base_model: microsoft/Phi-3-mini-128k-instruct
+    revision_checked: 4d7bf11e0b03ac88c33d5f45130e8428bc1a93e9
+    last_modified: '2024-05-26'
+    notes: Ships configuration_phi3.py / modeling_phi3.py (custom code). Archived as files only and never executed. Base model inferred from the repo name; metadata does not declare it.
+    files:
+      .gitattributes: 1519
+      README.md: 5654
+      added_tokens.json: 293
+      config.json: 3440
+      configuration_phi3.py: 10411
+      generation_config.json: 177
+      model-00001-of-00002.safetensors: 4972489328
+      model-00002-of-00002.safetensors: 2669692552
+      model.safetensors.index.json: 16331
+      modeling_phi3.py: 73778
+      special_tokens_map.json: 568
+      tokenizer.json: 1844409
+      tokenizer.model: 499723
+      tokenizer_config.json: 3171
+  - repo_id: failspy/Phi-3-mini-128k-instruct-abliterated-v3-GGUF
+    role: gguf
+    developer: failspy
+    license: mit
+    license_link: https://huggingface.co/microsoft/Phi-3-medium-4k-instruct/resolve/main/LICENSE
+    gated: false
+    base_model: failspy/Phi-3-mini-128k-instruct-abliterated-v3
+    revision_checked: bec6e6268628c95bd1684ca3aa10ceaab1c28d36
+    last_modified: '2024-05-26'
+    notes: Base model not declared in metadata; linked by name and publisher.
+    files:
+      .gitattributes: 1856
+      Phi-3-mini-128k-instruct-abliterated-v3_f16.gguf: 7643296608
+      Phi-3-mini-128k-instruct-abliterated-v3_q4.gguf: 2393231712
+      Phi-3-mini-128k-instruct-abliterated-v3_q6.gguf: 3135852384
+      Phi-3-mini-128k-instruct-abliterated-v3_q8.gguf: 4061221728
+      README.md: 5399

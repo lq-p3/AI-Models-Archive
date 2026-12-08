@@ -29,6 +29,7 @@ CELLS: list[tuple[str, str]] = [
 | Phase 6 | السجل المركزي SQLite + التصدير |
 | Phase 7 | لوحة التحكم |
 | Phase 9 | فحص التحديثات |
+| Abliterated | اكتشاف وأرشفة نماذج Abliterated كاملة |
 
 > ⚠️ لا تحذف هذه الخلايا أي ملف. التحميلات الكبيرة تحتاج تأكيدًا صريحًا منك (`CONFIRM = True`).""",
     ),
@@ -254,6 +255,101 @@ for rec in registry.search():
 
 dups = find_duplicates(local_files(cfg.archive_root))
 print('Duplicate groups:', len(dups))""",
+    ),
+    (
+        "md",
+        """## Abliterated Models — اكتشاف وأرشفة المستودعات كاملة
+
+> ⚠️ **تنبيه:** نماذج *Abliterated* أُزيل منها سلوك الرفض (Refusal) من الأوزان. استخدمها للبحث والتقييم فقط.
+> تراخيص النماذج الأصلية وسياسات الاستخدام تبقى سارية حتى لو كان المستودع المعدّل غير مقيد.
+> التفاصيل: `docs/ABLITERATED_MODELS.md`.
+
+**المسار:** `AI-Archive/Abliterated-Models/<Family>/<Developer>/<repo>/<commit[:12]>/`
+
+**ماذا تفعل الخلايا التالية:**
+1. تعرض القائمة الموثّقة (`data/abliterated_catalog.yaml`): 6 عائلات، لكل نموذج مستودع أوزان أصلية
+   (Safetensors) ومستودع GGUF منفصل مرتبطين بالنموذج الأصلي.
+2. تتحقق مباشرة من Hugging Face من الـ commit والترخيص والحجم.
+3. تحسب قائمة التحميل وحجمها والمساحة المتاحة **قبل** أي تحميل.
+4. لا يبدأ التحميل إلا بعد أن تكتب الحجم المعتمد بنفسك في `APPROVED_GB`.""",
+    ),
+    (
+        "code",
+        """from ai_archive import abliterated as ab
+groups = ab.load_abliterated_catalog(cfg.abliterated.catalog_path, cfg.abliterated.families)
+catalog_df = ab.catalog_dataframe(groups, cfg)
+print('Groups:', [g.id for g in groups])
+print(f"Full catalog: {len(catalog_df)} repos, {catalog_df.size_gb.sum():.1f} GB")
+disk = storage.status()
+print('Free on Drive:', human_size(disk.free_bytes), f'({disk.source})')
+display(ab.comparison_dataframe(groups))
+display(catalog_df[['family', 'repo_id', 'role', 'trust', 'license', 'size_gb', 'quant_levels', 'code_files']])""",
+    ),
+    (
+        "md",
+        """### التحقق المباشر من المستودعات
+
+يقرأ كل مستودع من Hugging Face ويقارنه بالقائمة: هل تغيّر الـ commit؟ هل تغيّر الحجم أو الترخيص؟
+هل المستودع ما زال متاحًا؟ لا يحمّل أي ملف.""",
+    ),
+    (
+        "code",
+        """import pandas as pd
+verify_df = pd.DataFrame([ab.verify_repo(backend, v.repo_id, v) for g in groups for v in g.variants])
+display(verify_df)""",
+    ),
+    (
+        "md",
+        """### (اختياري) البحث عن مستودعات جديدة
+
+يبحث في Hub عن مستودعات Abliterated لكل عائلة ويصنّف الناشر (`trusted-abliterator`,
+`trusted-quantizer`, `community-unverified`). النتائج **مرشحة فقط** ولا تُؤرشف تلقائيًا.""",
+    ),
+    (
+        "code",
+        """known = set(catalog_df.repo_id)
+candidates = ab.discover(backend, cfg, known=known)
+display(candidates.head(40))""",
+    ),
+    (
+        "md",
+        """### خطة التحميل — لا يتم تحميل أي شيء
+
+اختر المجموعات (`GROUPS`) والأدوار (`ROLES`). ابدأ بنموذج صغير مثل Phi أو Gemma.
+الخطة تعرض لكل مستودع: عدد الملفات، الحجم الكامل، الموجود مسبقًا، المطلوب تحميله، والمسار.""",
+    ),
+    (
+        "code",
+        """GROUPS = ['phi-3-mini-128k-instruct']   # e.g. add 'gemma-3-4b-it', 'qwen3-8b' ...
+ROLES = ['weights', 'gguf']
+archiver = ab.AbliteratedArchiver(cfg, backend, registry)
+batch = archiver.plan(ab.select(groups, GROUPS, ROLES))
+display(batch.table())
+print(batch.describe())""",
+    ),
+    (
+        "md",
+        """### التحميل الفعلي (بعد الموافقة)
+
+اكتب الرقم الظاهر في `Approve with` داخل `APPROVED_GB`. إذا انقطعت الجلسة، أعد تشغيل خلية الخطة ثم هذه
+الخلية: الملفات السليمة لا تُحمّل مرة أخرى، والجزئية تُستكمل من حيث توقفت.""",
+    ),
+    (
+        "code",
+        """APPROVED_GB = None   # e.g. 23.17 — must be >= the figure printed by the plan
+if APPROVED_GB is None:
+    print('Not started. Review the plan, then set APPROVED_GB.')
+else:
+    results = archiver.archive(batch, APPROVED_GB,
+                               progress=lambda n, total, repo: print(f'[{n}/{total}] {repo}', flush=True))
+    display(pd.DataFrame([r.__dict__ for r in results]))""",
+    ),
+    (
+        "code",
+        """# Progress (read from Drive), archived versions and the archiving report
+display(ab.progress(batch))
+display(ab.versions(registry, groups))
+print(ab.write_report(registry, groups, cfg, cfg.reports_dir))""",
     ),
     ("md", """## Phase 6 — السجل المركزي والتصدير"""),
     (

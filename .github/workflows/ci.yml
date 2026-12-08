@@ -33,8 +33,9 @@ jobs:
       - name: Catalog docs are up to date
         run: |
           python scripts/render_catalog_md.py
+          python scripts/render_abliterated_md.py
           python scripts/build_notebook.py
-          git diff --exit-code docs/MODEL_CATALOG.md notebooks/
+          git diff --exit-code docs/MODEL_CATALOG.md docs/ABLITERATED_CATALOG.md notebooks/
 
   secrets-scan:
     runs-on: ubuntu-latest

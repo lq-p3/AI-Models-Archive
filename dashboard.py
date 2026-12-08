@@ -15,6 +15,7 @@ import plotly.express as px
 import streamlit as st
 
 from ai_archive import __version__
+from ai_archive import abliterated as ab
 from ai_archive.archive_manager import ArchiveManager, ArchiveRequest
 from ai_archive.config import AppConfig, load_config
 from ai_archive.integrity_checker import find_duplicates, local_files, summarize
@@ -66,6 +67,36 @@ TEXT = {
         "empty": "No models registered yet. Use the notebook or the Add model tab.",
         "eval": "Pre-download evaluation table",
         "nothing_deleted": "Nothing is deleted automatically.",
+        "ab": "Abliterated Models",
+        "ab_warn": "Abliterated models have their refusal behaviour removed. Research and evaluation use only; "
+        "the original licenses still apply. See docs/ABLITERATED_MODELS.md.",
+        "ab_repos": "Catalog repositories",
+        "ab_size": "Full catalog size",
+        "ab_done": "Archived and verified",
+        "ab_disk": "On disk",
+        "ab_available": "Available models",
+        "ab_compare": "Original vs. abliterated",
+        "ab_licenses": "Licenses",
+        "ab_versions": "Archived versions",
+        "ab_no_versions": "No revision archived yet.",
+        "ab_archive": "Archive full repositories",
+        "ab_groups": "Model groups",
+        "ab_roles": "Repositories",
+        "ab_latest": "Use current main instead of the verified commit",
+        "ab_plan": "Calculate download list (reads the Hub, downloads nothing)",
+        "ab_approve": "Approve download size (GB) — type the figure shown in the plan",
+        "ab_confirm": "I reviewed the list, sizes and licenses",
+        "ab_run": "Download full repositories",
+        "ab_progress": "Download progress (read from disk — also shows interrupted downloads)",
+        "ab_refresh": "Refresh progress",
+        "ab_resume": "An interrupted download resumes from where it stopped: plan again and run the same batch.",
+        "ab_verify": "Verify file integrity (SHA256)",
+        "ab_hub": "Search Hugging Face for new abliterated repos",
+        "ab_query": "Extra search words (optional)",
+        "ab_search_btn": "Search the Hub",
+        "ab_candidates": "Candidates are not archived until verified and added to data/abliterated_catalog.yaml.",
+        "ab_report": "Export archiving report",
+        "families": "Families",
     },
     "ar": {
         "title": "أرشيف نماذج الذكاء الاصطناعي",
@@ -109,6 +140,36 @@ TEXT = {
         "empty": "لا توجد نماذج مسجلة بعد. استخدم الـ Notebook أو تبويب إضافة نموذج.",
         "eval": "جدول تقييم النماذج قبل التحميل",
         "nothing_deleted": "لا يتم حذف أي ملف تلقائيًا.",
+        "ab": "Abliterated Models",
+        "ab_warn": "نماذج Abliterated أُزيل منها سلوك الرفض. للبحث والتقييم فقط، وتراخيص النماذج الأصلية تبقى سارية. "
+        "راجع docs/ABLITERATED_MODELS.md.",
+        "ab_repos": "مستودعات القائمة",
+        "ab_size": "الحجم الكامل للقائمة",
+        "ab_done": "مؤرشفة وتم التحقق منها",
+        "ab_disk": "المحفوظ على Drive",
+        "ab_available": "النماذج المتاحة",
+        "ab_compare": "مقارنة الأصلي بالمعدّل",
+        "ab_licenses": "التراخيص",
+        "ab_versions": "الإصدارات المؤرشفة",
+        "ab_no_versions": "لم تتم أرشفة أي إصدار بعد.",
+        "ab_archive": "أرشفة المستودعات كاملة",
+        "ab_groups": "مجموعات النماذج",
+        "ab_roles": "المستودعات",
+        "ab_latest": "استخدم آخر نسخة main بدل الـ commit الموثّق",
+        "ab_plan": "احسب قائمة التحميل (يقرأ من Hub ولا يحمّل شيئًا)",
+        "ab_approve": "اعتماد حجم التحميل (GB) — اكتب الرقم الظاهر في الخطة",
+        "ab_confirm": "راجعت القائمة والأحجام والتراخيص",
+        "ab_run": "تحميل المستودعات كاملة",
+        "ab_progress": "تقدّم التحميل (يُقرأ من القرص ويُظهر التحميلات المنقطعة)",
+        "ab_refresh": "تحديث التقدّم",
+        "ab_resume": "التحميل المنقطع يُستكمل من حيث توقف: احسب الخطة مجددًا وشغّل الدفعة نفسها.",
+        "ab_verify": "التحقق من سلامة الملفات (SHA256)",
+        "ab_hub": "البحث في Hugging Face عن مستودعات Abliterated جديدة",
+        "ab_query": "كلمات بحث إضافية (اختياري)",
+        "ab_search_btn": "ابحث في Hub",
+        "ab_candidates": "النتائج مرشّحة فقط، ولا تُؤرشف قبل التحقق منها وإضافتها إلى data/abliterated_catalog.yaml.",
+        "ab_report": "تصدير تقرير الأرشفة",
+        "families": "العائلات",
     },
 }
 
@@ -156,7 +217,9 @@ def main() -> None:
 
     registry = ModelRegistry(cfg.registry_path)
     df = registry.dataframe()
-    tabs = st.tabs([t["overview"], t["models"], t["catalog"], t["add"], t["integrity"], t["logs"], t["reports"]])
+    tabs = st.tabs(
+        [t["overview"], t["models"], t["catalog"], t["ab"], t["add"], t["integrity"], t["logs"], t["reports"]]
+    )
 
     with tabs[0]:
         overview(cfg, registry, df, t)
@@ -166,12 +229,14 @@ def main() -> None:
         st.subheader(t["eval"])
         st.dataframe(evaluation_table(load_catalog(cfg.catalog_path)), use_container_width=True, hide_index=True)
     with tabs[3]:
-        add_tab(cfg, registry, t)
+        abliterated_tab(cfg, registry, t)
     with tabs[4]:
-        integrity_tab(cfg, registry, df, t)
+        add_tab(cfg, registry, t)
     with tabs[5]:
-        logs_tab(cfg, registry, t)
+        integrity_tab(cfg, registry, df, t)
     with tabs[6]:
+        logs_tab(cfg, registry, t)
+    with tabs[7]:
         reports_tab(cfg, registry, t)
 
 
@@ -231,6 +296,156 @@ def models_tab(registry: ModelRegistry, df: pd.DataFrame, t: dict[str, str], cfg
         st.json(details, expanded=False)
         st.markdown(f"**{t['files']}**")
         st.dataframe(pd.DataFrame(registry.files(record.id or 0)), use_container_width=True, hide_index=True)
+
+
+def _hub_backend():  # type: ignore[no-untyped-def]
+    from ai_archive.hub_client import HfHubBackend
+
+    return HfHubBackend(token=os.environ.get("HF_TOKEN") or None)
+
+
+def abliterated_tab(cfg: AppConfig, registry: ModelRegistry, t: dict[str, str]) -> None:
+    """Discovery, comparison, approval-gated full-repo archiving, progress, integrity, versions, reports."""
+    st.warning(t["ab_warn"])
+    groups = ab.load_abliterated_catalog(cfg.abliterated.catalog_path, cfg.abliterated.families)
+    status = ab.status_dataframe(registry, groups, cfg)
+    disk = StorageManager(cfg).status()
+
+    c1, c2, c3, c4, c5 = st.columns(5)
+    c1.metric(t["ab_repos"], len(status))
+    c2.metric(t["ab_size"], f"{status['size_gb'].sum():.1f} GB")
+    c3.metric(t["ab_done"], f"{int((status['archive_status'] == 'complete').sum())}/{len(status)}")
+    c4.metric(t["ab_disk"], f"{status['on_disk_gb'].sum():.2f} GB")
+    c5.metric(t["free"], human_size(disk.free_bytes) if disk.reliable else "—", help=f"{t['free_src']}: {disk.source}")
+
+    # ---- search + available models
+    st.subheader(t["ab_available"])
+    s1, s2, s3 = st.columns([3, 3, 2])
+    text = s1.text_input(t["search"], key="ab_search")
+    fams = s2.multiselect(t["families"], list(cfg.abliterated.families), key="ab_fams")
+    roles = s3.multiselect(t["ab_roles"], list(ab.ROLES), default=list(ab.ROLES), key="ab_roles")
+    view = status
+    if text:
+        mask = view["repo_id"].str.contains(text, case=False) | view["original"].str.contains(text, case=False)
+        view = view[mask]
+    if fams:
+        view = view[view["family"].isin(fams)]
+    if roles:
+        view = view[view["role"].isin(roles)]
+    cols = [
+        "family",
+        "repo_id",
+        "role",
+        "trust",
+        "size_gb",
+        "files",
+        "quant_levels",
+        "archive_status",
+        "archived_revision",
+        "on_disk_gb",
+    ]
+    st.dataframe(
+        view[cols],
+        use_container_width=True,
+        hide_index=True,
+        column_config={"repo_id": st.column_config.TextColumn(width="large")},
+    )
+    st.plotly_chart(
+        px.bar(
+            view,
+            x="size_gb",
+            y="repo_id",
+            color="role",
+            orientation="h",
+            template="plotly_dark",
+            title=t["ab_size"],
+            labels={"size_gb": "GB", "repo_id": ""},
+        ),
+        use_container_width=True,
+    )
+
+    with st.expander(t["ab_compare"], expanded=False):
+        st.dataframe(ab.comparison_dataframe(groups), use_container_width=True, hide_index=True)
+    with st.expander(t["ab_licenses"], expanded=False):
+        lic = status[["repo_id", "license", "license_file", "gated", "original"]].merge(
+            ab.comparison_dataframe(groups)[["original", "original_license", "original_gated"]], on="original"
+        )
+        st.dataframe(lic, use_container_width=True, hide_index=True)
+    with st.expander(t["ab_versions"], expanded=False):
+        vers = ab.versions(registry, groups)
+        if vers.empty:
+            st.info(t["ab_no_versions"])
+        else:
+            st.dataframe(vers, use_container_width=True, hide_index=True)
+
+    # ---- archive
+    st.subheader(t["ab_archive"])
+    a1, a2 = st.columns([3, 2])
+    chosen = a1.multiselect(t["ab_groups"], [g.id for g in groups], key="ab_groups")
+    chosen_roles = a2.multiselect(t["ab_roles"], list(ab.ROLES), default=list(ab.ROLES), key="ab_plan_roles")
+    latest = st.checkbox(t["ab_latest"], key="ab_latest")
+    archiver = None
+    if st.button(t["ab_plan"], disabled=not chosen):
+        archiver = ab.AbliteratedArchiver(cfg, _hub_backend(), registry)
+        with st.spinner("Hugging Face API ..."):
+            st.session_state["ab_batch"] = archiver.plan(ab.select(groups, chosen, chosen_roles), latest=latest)
+    batch = st.session_state.get("ab_batch")
+    if batch is not None:
+        st.dataframe(batch.table(), use_container_width=True, hide_index=True)
+        st.code(batch.describe())
+        approved = st.number_input(t["ab_approve"], min_value=0.0, step=0.01, format="%.2f", key="ab_approve")
+        ok = st.checkbox(t["ab_confirm"], key="ab_confirm")
+        if st.button(t["ab_run"], type="primary", disabled=not ok):
+            archiver = archiver or ab.AbliteratedArchiver(cfg, _hub_backend(), registry)
+            bar = st.progress(0.0)
+            try:
+                results = archiver.archive(
+                    batch, approved, progress=lambda n, total, repo: bar.progress(min(n / total, 1.0), text=repo)
+                )
+            except (ab.ApprovalRequired, RuntimeError) as exc:
+                st.error(str(exc))
+            else:
+                st.dataframe(pd.DataFrame([r.__dict__ for r in results]), use_container_width=True, hide_index=True)
+        st.markdown(f"**{t['ab_progress']}**")
+        st.caption(t["ab_resume"])
+        st.button(t["ab_refresh"])  # a click re-runs the script, which re-reads the disk
+        for row in ab.progress(batch).itertuples():
+            st.progress(
+                min(row.percent / 100, 1.0),
+                text=f"{row.repo_id} · {row.percent}% · {human_size(row.on_disk)} · {row.state}",
+            )
+
+    # ---- integrity
+    st.subheader(t["ab_verify"])
+    archived = [(r.id, r.repo_id, r.revision) for repo in status["repo_id"] for r in registry.find(repo)]
+    if archived:
+        pick = st.selectbox("Model", archived, format_func=lambda x: f"{x[1]} @ {x[2][:12]}", key="ab_verify_pick")
+        if st.button(t["reverify"], key="ab_reverify"):
+            with st.spinner("SHA256 ..."):
+                checks = ArchiveManager(cfg, _hub_backend(), registry).reverify(int(pick[0]))
+            st.dataframe(pd.DataFrame([c.to_dict() for c in checks]), use_container_width=True, hide_index=True)
+    else:
+        st.info(t["ab_no_versions"])
+
+    # ---- hub discovery
+    with st.expander(t["ab_hub"], expanded=False):
+        q1, q2 = st.columns([3, 2])
+        query = q1.text_input(t["ab_query"], key="ab_query")
+        hub_fams = q2.multiselect(t["families"], list(cfg.abliterated.families), key="ab_hub_fams")
+        if st.button(t["ab_search_btn"]):
+            known = {v.repo_id for g in groups for v in g.variants}
+            with st.spinner("Hugging Face API ..."):
+                found = ab.discover(_hub_backend(), cfg, hub_fams or None, known, query)
+            st.caption(t["ab_candidates"])
+            st.dataframe(found, use_container_width=True, hide_index=True)
+
+    # ---- report
+    if st.button(t["ab_report"]):
+        paths = ab.write_report(registry, groups, cfg, cfg.reports_dir)
+        for kind, path in paths.items():
+            st.download_button(
+                f"{t['download']} {kind.upper()}", path.read_bytes(), file_name=path.name, key=f"ab_{kind}"
+            )
 
 
 def add_tab(cfg: AppConfig, registry: ModelRegistry, t: dict[str, str]) -> None:

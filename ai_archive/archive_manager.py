@@ -49,6 +49,7 @@ class ArchiveRequest:
     priority: str | None = None
     notes: str | None = None
     dry_run: bool = False
+    developer_layout: bool = False  # <Category>/<Family>/<Developer>/<repo>/<rev>
 
 
 @dataclass
@@ -178,7 +179,9 @@ class ArchiveManager:
             dl.max_retries,
             dl.backoff_seconds,
         )
-        target = self.storage.model_dir(request.category, request.family, snapshot.repo_id, snapshot.sha)
+        target = self.storage.model_dir(
+            request.category, request.family, snapshot.repo_id, snapshot.sha, request.developer_layout
+        )
         selected = select_files(snapshot.files, request.allow_patterns, request.ignore_patterns, dl.always_include)
         present = present_files(target, selected)
         bad = self._known_bad_files(snapshot.repo_id, snapshot.sha)

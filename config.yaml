@@ -55,3 +55,13 @@ tracked_authors:
   - humain-ai
   - inception42
   - BAAI
+
+# Abliterated models: discovery + full-repository archiving
+# Layout: <archive_root>/Abliterated-Models/<Family>/<Developer>/<repo>/<commit[:12]>/
+abliterated:
+  catalog_path: data/abliterated_catalog.yaml
+  category: Abliterated-Models
+  families: [Qwen, Llama, DeepSeek, Gemma, Mistral, Phi]
+  trusted_authors: [huihui-ai, mlabonne, failspy]       # publishers of the abliteration
+  trusted_quantizers: [mradermacher, bartowski]        # GGUF republishers
+  search_limit: 40

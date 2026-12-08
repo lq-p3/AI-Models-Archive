@@ -60,6 +60,14 @@ CREATE TABLE IF NOT EXISTS events (
     kind      TEXT NOT NULL,
     message   TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS model_links (
+    variant_repo  TEXT PRIMARY KEY,
+    original_repo TEXT,
+    group_id      TEXT NOT NULL,
+    role          TEXT NOT NULL,
+    family        TEXT,
+    linked_at     TEXT NOT NULL
+);
 CREATE INDEX IF NOT EXISTS idx_models_repo ON models(repo_id);
 CREATE INDEX IF NOT EXISTS idx_models_category ON models(category);
 """
@@ -174,7 +182,22 @@ class ModelRegistry:
                 (now_iso(), repo_id, kind, message),
             )
 
+    def link_variant(self, variant_repo: str, original_repo: str | None, group_id: str, role: str, family: str) -> None:
+        """Record that ``variant_repo`` (abliterated / quantized) derives from ``original_repo``."""
+        with self._connect() as conn:
+            conn.execute(
+                "INSERT INTO model_links VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(variant_repo) DO UPDATE SET "
+                "original_repo=excluded.original_repo, group_id=excluded.group_id, role=excluded.role, "
+                "family=excluded.family",
+                (variant_repo, original_repo, group_id, role, family, now_iso()),
+            )
+
     # ------------------------------------------------------------------ read
+    def links(self) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute("SELECT * FROM model_links ORDER BY group_id, role").fetchall()
+        return [dict(r) for r in rows]
+
     def get(self, model_id: int) -> ModelRecord | None:
         with self._connect() as conn:
             row = conn.execute("SELECT * FROM models WHERE id=?", (model_id,)).fetchone()

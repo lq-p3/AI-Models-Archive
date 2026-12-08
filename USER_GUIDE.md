@@ -146,7 +146,7 @@ registry.export(out_dir)  # registry.csv / registry.xlsx (models + files) / regi
 ```bash
 streamlit run dashboard.py
 ```
-التبويبات: نظرة عامة، النماذج (بحث وفلترة وتفاصيل)، القائمة المستهدفة، إضافة نموذج (خطة ثم تأكيد ثم تحميل)، سلامة الملفات، الأخطاء والسجلات، التقارير.
+التبويبات: نظرة عامة، النماذج (بحث وفلترة وتفاصيل)، القائمة المستهدفة، **Abliterated Models**، إضافة نموذج (خطة ثم تأكيد ثم تحميل)، سلامة الملفات، الأخطاء والسجلات، التقارير.
 اللغة من الشريط الجانبي (العربية مع RTL أو English) والوضع الداكن مفعل في `.streamlit/config.toml`.
 
 ---
@@ -166,8 +166,31 @@ python -m ai_archive check-updates
 * Docker على الماك لا يصل إلى Metal GPU. للسرعة شغّل llama.cpp أو Ollama مباشرة على الجهاز.
 * vLLM يحتاج GPU (CUDA) وغير متوافق مع M2.
 
+### Abliterated Models — أرشفة المستودعات كاملة
+الدليل الكامل مع المخاطر والتراخيص: [docs/ABLITERATED_MODELS.md](docs/ABLITERATED_MODELS.md).
+
+```python
+from ai_archive import abliterated as ab
+
+groups = ab.load_abliterated_catalog(cfg.abliterated.catalog_path)  # 6 مجموعات، 12 مستودعًا موثّقًا
+archiver = ab.AbliteratedArchiver(cfg, backend, registry)
+batch = archiver.plan(ab.select(groups, ["gemma-3-4b-it"]))  # القائمة + الأحجام + قرار المساحة
+print(batch.describe())  # يطبع: Approve with --approve-gb 29.83
+results = archiver.archive(batch, approved_gb=29.83)  # بدون الرقم الصحيح: ApprovalRequired
+```
+
+| الدالة | المدخلات | المخرجات |
+|---|---|---|
+| `ab.discover(backend, cfg, families, known, query)` | العائلات وكلمات البحث | جدول مرشحين مع تصنيف الناشر (لا تحميل) |
+| `ab.verify_repo(backend, repo_id, expected)` | مستودع وسجله في القائمة | commit الحالي، تغيّر الحجم/الترخيص، التوفر |
+| `ab.select(groups, group_ids, roles, families)` | فلاتر | أزواج (مجموعة، مستودع) |
+| `archiver.plan(selection, latest=False)` | الاختيار | `BatchPlan`: جدول، حجم كامل، حجم التحميل، رقم الموافقة |
+| `archiver.archive(batch, approved_gb, progress)` | الخطة والموافقة | نتيجة لكل مستودع: complete / failed / skipped |
+| `ab.progress(batch)` | الخطة | نسبة التقدم من القرص، بما فيها التحميل المنقطع |
+| `ab.write_report(registry, groups, cfg, out_dir)` | — | تقرير CSV / Excel / JSON / Markdown |
+
 ### إضافة Backend جديد
-أي كلاس يطبق `snapshot / download / list_models` (مثل مرآة داخلية) يمكن تمريره إلى `ArchiveManager` دون تعديل المحرك. هذا تطبيق لمبدأ Dependency Inversion.
+أي كلاس يطبق `snapshot / download / list_models / search_models` (مثل مرآة داخلية) يمكن تمريره إلى `ArchiveManager` دون تعديل المحرك. هذا تطبيق لمبدأ Dependency Inversion.
 
 ---
 

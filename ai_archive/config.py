@@ -74,6 +74,21 @@ class HardwareProfile:
 
 
 @dataclass(frozen=True)
+class AbliteratedConfig:
+    """Settings of the abliterated-model discovery and full-repository archiving."""
+
+    catalog_path: Path = Path("data/abliterated_catalog.yaml")
+    category: str = "Abliterated-Models"
+    families: tuple[str, ...] = ("Qwen", "Llama", "DeepSeek", "Gemma", "Mistral", "Phi")
+    # Publishers of the abliteration itself (method authors with documented work).
+    trusted_authors: tuple[str, ...] = ("huihui-ai", "mlabonne", "failspy")
+    # Well-known quantizers that republish trusted weights as GGUF.
+    trusted_quantizers: tuple[str, ...] = ("mradermacher", "bartowski")
+    # Discovery: results per family search.
+    search_limit: int = 40
+
+
+@dataclass(frozen=True)
 class AppConfig:
     archive_root: Path
     categories: tuple[str, ...] = DEFAULT_CATEGORIES
@@ -83,6 +98,7 @@ class AppConfig:
     hardware: HardwareProfile = field(default_factory=HardwareProfile)
     tracked_authors: tuple[str, ...] = ()
     catalog_path: Path = Path("data/model_catalog.yaml")
+    abliterated: AbliteratedConfig = field(default_factory=AbliteratedConfig)
 
     @property
     def registry_path(self) -> Path:
@@ -135,6 +151,20 @@ def load_config(path: str | Path = "config.yaml") -> AppConfig:
     if not catalog.is_absolute():
         catalog = (path.parent / catalog).resolve()
 
+    ab_raw = raw.get("abliterated", {}) or {}
+    ab_defaults = AbliteratedConfig()
+    ab_catalog = Path(ab_raw.get("catalog_path", ab_defaults.catalog_path))
+    if not ab_catalog.is_absolute():
+        ab_catalog = (path.parent / ab_catalog).resolve()
+    abliterated = AbliteratedConfig(
+        catalog_path=ab_catalog,
+        category=str(ab_raw.get("category", ab_defaults.category)),
+        families=_tuple(ab_raw.get("families"), ab_defaults.families),
+        trusted_authors=_tuple(ab_raw.get("trusted_authors"), ab_defaults.trusted_authors),
+        trusted_quantizers=_tuple(ab_raw.get("trusted_quantizers"), ab_defaults.trusted_quantizers),
+        search_limit=int(ab_raw.get("search_limit", ab_defaults.search_limit)),
+    )
+
     return AppConfig(
         archive_root=Path(root).expanduser(),
         categories=_tuple(raw.get("categories"), DEFAULT_CATEGORIES),
@@ -144,4 +174,5 @@ def load_config(path: str | Path = "config.yaml") -> AppConfig:
         hardware=hardware,
         tracked_authors=_tuple(raw.get("tracked_authors"), ()),
         catalog_path=catalog,
+        abliterated=abliterated,
     )

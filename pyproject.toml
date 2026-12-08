@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ai-models-archive"
-version = "1.0.0"
+version = "1.1.0"
 description = "Archive, verify and manage open-weight AI models from Hugging Face on Google Drive."
 readme = "README.md"
 requires-python = ">=3.11"

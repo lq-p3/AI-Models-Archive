@@ -53,6 +53,8 @@ class FakeBackend:
         self.fail_times = 0
         self.corrupt: set[str] = set()
         self.forced: list[str] = []
+        self.searches: list[str] = []
+        self.extra_listing: list[str] = []  # repos that appear in search results only
 
     def snapshot(self, repo_id: str, revision: str | None = None) -> RepoSnapshot:
         if repo_id not in self.repos:
@@ -81,6 +83,22 @@ class FakeBackend:
             {"repo_id": r, "downloads": 1, "likes": 1, "pipeline_tag": None, "created_at": "", "last_modified": ""}
             for r in self.repos
             if r.startswith(author + "/")
+        ][:limit]
+
+    def search_models(self, search: str, author: str | None = None, limit: int = 50) -> list[dict[str, Any]]:
+        self.searches.append(search)
+        words = [w.lower() for w in search.split()]
+        hits = [r for r in [*self.repos, *self.extra_listing] if all(w in r.lower() for w in words)]
+        return [
+            {
+                "repo_id": r,
+                "downloads": 10 * (i + 1),
+                "likes": 1,
+                "pipeline_tag": None,
+                "created_at": "",
+                "last_modified": "",
+            }
+            for i, r in enumerate(hits)
         ][:limit]
 
 

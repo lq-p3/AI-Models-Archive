@@ -32,6 +32,13 @@ Some models (e.g. `inception42/jais-family-1p3b-chat`) need custom Python code. 
 - The license of each model is stored next to its weights. Abliterated/uncensored
   variants are kept for research and evaluation only. Their outputs are not
   safety-filtered.
+- Abliterated models (see [docs/ABLITERATED_MODELS.md](docs/ABLITERATED_MODELS.md)):
+  - Their refusal behaviour was removed by a third party. They can produce harmful content.
+  - Abliteration can degrade reasoning and accuracy, and GGUF quantization adds further loss.
+  - SHA256 integrity proves the files match the Hub. It does not prove the model is safe or correct.
+  - Discovery results from unvetted publishers (`community-unverified`) are never archived automatically.
+  - Every archived folder carries `ABLITERATION_NOTICE.md` with provenance, license duties and these risks.
+  - Original licenses (Llama 3.1, Gemma) apply even when the derivative repo is not gated.
 - Model weights, GGUF/safetensors files and Docker TARs are **never** committed to git
   (see `.gitignore`); they stay in your private Google Drive.
 

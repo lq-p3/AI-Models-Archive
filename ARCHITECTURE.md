@@ -20,6 +20,7 @@ classDiagram
         snapshot(repo_id, revision) RepoSnapshot
         download(repo_id, revision, local_dir, files, max_workers)
         list_models(author, limit, sort)
+        search_models(search, author, limit)
     }
     class HfHubBackend
     class ArchiveManager {
@@ -39,7 +40,13 @@ classDiagram
         set_files(model_id, checks)
         export(dir)
     }
+    class AbliteratedArchiver {
+        plan(selection, latest) BatchPlan
+        archive(batch, approved_gb, progress) ItemResult[]
+    }
     HubBackend <|.. HfHubBackend
+    AbliteratedArchiver --> ArchiveManager
+    AbliteratedArchiver --> ModelRegistry
     ArchiveManager --> HubBackend
     ArchiveManager --> StorageManager
     ArchiveManager --> ModelRegistry
@@ -56,6 +63,7 @@ classDiagram
 | `archive_manager.py` | Orchestrates plan → download → verify → document → register |
 | `model_registry.py` | SQLite schema, CRUD, search, stats, CSV/Excel/JSON export |
 | `model_discovery.py` | Catalog loading, live refresh, new-model discovery, evaluation table |
+| `abliterated.py` | Abliterated models: family/publisher classification, verified catalog, Hub discovery, live verification, approval-gated batch archiving of whole repos, progress from disk, versions, reports |
 | `update_checker.py` | Detect new commits, unavailable/renamed/gated repos, license changes |
 | `cli.py` | `argparse` front-end |
 | `dashboard.py` | Streamlit UI (AR/EN, dark) |
@@ -97,6 +105,14 @@ erDiagram
         text kind
         text message
     }
+    model_links {
+        text variant_repo PK "abliterated weights or GGUF repo"
+        text original_repo "the original model"
+        text group_id
+        text role "weights|gguf"
+        text family
+        text linked_at
+    }
 ```
 
 ## Key decisions
@@ -125,3 +141,22 @@ erDiagram
 | Storage insufficient / over limit | Raised **before** any byte is downloaded |
 | Interrupted download | Registry stays `downloading`; re-running resumes |
 | Corruption | Status `corrupted` + per-file detail in registry and `MANIFEST.json` |
+
+## Abliterated models
+
+`ai_archive/abliterated.py` reuses `ArchiveManager` unchanged for each repository. It adds four things:
+
+1. **Whole repositories.** Requests carry no `allow_patterns`, so every GGUF level, the safetensors shards, the
+   tokenizer, the configs, the card and the license are archived.
+2. **Developer layout.** `StorageManager.model_dir(..., developer_layout=True)` →
+   `Abliterated-Models/<Family>/<Developer>/<repo>/<commit[:12]>`.
+3. **One storage decision and an explicit approval per batch.** `BatchPlan.approval_gb` is the exact download size,
+   rounded up to 0.01 GB. `archive()` raises `ApprovalRequired` unless the user passes that figure or more. The
+   approval replaces the per-run size limit. Free space and the reserve are still enforced, first for the batch and
+   then for each repo.
+4. **Provenance.** Each folder gets `ABLITERATION_NOTICE.md`. The registry gets a `model_links` row
+   (variant → original, role, group). Weights and GGUF repos are separate repos linked to one group.
+
+The catalog is pinned to verified commits, so the approved sizes are the sizes that get downloaded. Use `latest=True`
+to archive the current `main` instead, into a new revision folder. Progress is computed from disk: completed files of
+the right size plus `huggingface_hub`'s `.incomplete` partials. It survives a Colab disconnect.

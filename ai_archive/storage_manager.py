@@ -139,14 +139,22 @@ class StorageManager:
                 created.append(folder)
         return created
 
-    def model_dir(self, category: str, family: str, repo_id: str, revision: str) -> Path:
-        """``<root>/<Category>/<Family>/<owner__repo>/<revision[:12]>``.
+    def model_dir(
+        self, category: str, family: str, repo_id: str, revision: str, developer_layout: bool = False
+    ) -> Path:
+        """``<root>/<Category>/<Family>/<owner__repo>/<revision[:12]>`` (default layout).
 
+        With ``developer_layout`` (used for Abliterated-Models):
+        ``<root>/<Category>/<Family>/<Developer>/<repo-name>/<revision[:12]>``.
         Each revision gets its own folder, so updates never overwrite an older copy.
         """
         if category not in self.config.categories:
             raise ValueError(f"Unknown category {category!r}. Valid: {', '.join(self.config.categories)}")
-        return self.root / category / slugify(family) / slugify(repo_id) / revision[:12]
+        base = self.root / category / slugify(family)
+        if developer_layout and "/" in repo_id:
+            owner, name = repo_id.split("/", 1)
+            return base / slugify(owner) / slugify(name) / revision[:12]
+        return base / slugify(repo_id) / revision[:12]
 
     def status(self) -> DiskStatus:
         return disk_status(self.root)
