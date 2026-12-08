@@ -49,28 +49,28 @@ drive.mount('/content/drive')""",
         "md",
         """## 2) الحصول على كود المشروع
 
-**الخيار A (موصى به):** انسخ مجلد المشروع إلى `MyDrive/AI-Archive/Scripts/AI-Models-Archive` مرة واحدة.
-
-**الخيار B:** استنساخ المستودع الخاص من GitHub. أضف Secret في Colab (أيقونة 🔑) باسم `GH_TOKEN`
-يحمل *Fine-grained token* بصلاحية قراءة فقط لهذا المستودع. لا تكتب التوكن داخل الكود أبدًا.""",
+المستودع عام، فالخلية تستنسخ **آخر إصدار** من GitHub إلى `/content` (بدون توكن) في كل جلسة،
+حتى تكون خلايا Abliterated Models والإصلاحات الأخيرة موجودة دائمًا.
+إذا لم يتوفر اتصال بـ GitHub، تستخدم نسخة محفوظة في `MyDrive/AI-Archive/Scripts/AI-Models-Archive` إن وُجدت.""",
     ),
     (
         "code",
         """import os, subprocess, pathlib
 
-PROJECT = pathlib.Path('/content/drive/MyDrive/AI-Archive/Scripts/AI-Models-Archive')
+PROJECT = pathlib.Path('/content/AI-Models-Archive')
+DRIVE_COPY = pathlib.Path('/content/drive/MyDrive/AI-Archive/Scripts/AI-Models-Archive')
+URL = 'https://github.com/lq-p3/AI-Models-Archive.git'
 
-if not PROJECT.exists():
-    from google.colab import userdata
-    token = userdata.get('GH_TOKEN')  # read from Colab Secrets, never printed
-    PROJECT = pathlib.Path('/content/AI-Models-Archive')
-    subprocess.run(['git', 'clone', '--depth', '1',
-                    f'https://x-access-token:{token}@github.com/lq-p3/AI-Models-Archive.git', str(PROJECT)],
-                   check=True, capture_output=True)
-    del token
+if (PROJECT / '.git').exists():
+    subprocess.run(['git', '-C', str(PROJECT), 'pull', '--ff-only'], check=False)
+else:
+    done = subprocess.run(['git', 'clone', '--depth', '1', URL, str(PROJECT)], capture_output=True)
+    if done.returncode != 0 and DRIVE_COPY.exists():
+        PROJECT = DRIVE_COPY
 
 os.chdir(PROJECT)
-print('Project:', PROJECT)""",
+print('Project:', PROJECT)
+print(subprocess.run(['git', 'log', '-1', '--oneline'], capture_output=True, text=True).stdout)""",
     ),
     (
         "md",
